@@ -186,6 +186,30 @@ window.ExerciseEngine = class ExerciseEngine {
     return [...new Set(candidates)].slice(0, 3);
   }
 
+  /**
+   * Construye opciones sin permitir que el recorte aleatorio elimine la
+   * respuesta correcta. La respuesta se añade después de seleccionar los
+   * distractores y se mezcla al final.
+   */
+  static buildOptions(wordObj, limit = 4) {
+    const correctAnswer = String(wordObj.word || '').normalize('NFC').trim();
+    const correctKey = correctAnswer.toLocaleLowerCase('es');
+    const seen = new Set([correctKey]);
+    const distractors = [
+      ...(wordObj.distractors || []),
+      ...this.generateDistractors(correctAnswer, wordObj.ruleId)
+    ].filter(value => {
+      const clean = String(value || '').normalize('NFC').trim();
+      const key = clean.toLocaleLowerCase('es');
+      if (!clean || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    const selectedDistractors = this.shuffle(distractors).slice(0, Math.max(0, limit - 1));
+    return this.shuffle([correctAnswer, ...selectedDistractors]);
+  }
+
   static shuffle(items) {
     const shuffled = [...items];
     for (let index = shuffled.length - 1; index > 0; index--) {
@@ -279,17 +303,13 @@ window.ExerciseEngine = class ExerciseEngine {
       }
 
       case window.ExerciseTypes.SELECT_CORRECT: {
-        const options = this.shuffle([...new Set([
-          wordObj.word,
-          ...(wordObj.distractors || []),
-          ...this.generateDistractors(wordObj.word, wordObj.ruleId)
-        ].filter(Boolean))]).slice(0, 4);
+        const options = this.buildOptions(wordObj, 4);
         return {
           id: 'ex_' + Math.random().toString(36).substr(2, 6),
           type: window.ExerciseTypes.SELECT_CORRECT,
           title: 'Selecciona la opción escrita correctamente',
           question: `¿Cuál de las siguientes opciones está escrita de forma correcta?`,
-          options: [...new Set(options)],
+          options,
           correctAnswer: wordObj.word,
           wordObj,
           rule
@@ -299,17 +319,13 @@ window.ExerciseEngine = class ExerciseEngine {
       case window.ExerciseTypes.COMPLETE_SENTENCE: {
         const escapedWord = wordObj.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const sentenceWithBlank = (wordObj.example || '').replace(new RegExp(`\\b${escapedWord}\\b`, 'giu'), '_____');
-        const options = this.shuffle([...new Set([
-          wordObj.word,
-          ...(wordObj.distractors || []),
-          ...this.generateDistractors(wordObj.word, wordObj.ruleId)
-        ].filter(Boolean))]).slice(0, 4);
+        const options = this.buildOptions(wordObj, 4);
         return {
           id: 'ex_' + Math.random().toString(36).substr(2, 6),
           type: window.ExerciseTypes.COMPLETE_SENTENCE,
           title: 'Completa la oración',
           question: sentenceWithBlank || `Completa la palabra: _____`,
-          options: [...new Set(options)],
+          options,
           correctAnswer: wordObj.word,
           wordObj,
           rule
@@ -353,13 +369,13 @@ window.ExerciseEngine = class ExerciseEngine {
       }
 
       default: {
-        const options = [wordObj.word, ...(wordObj.distractors || [])].sort(() => 0.5 - Math.random());
+        const options = this.buildOptions(wordObj, 4);
         return {
           id: 'ex_' + Math.random().toString(36).substr(2, 6),
           type: window.ExerciseTypes.SELECT_CORRECT,
           title: 'Práctica Ortográfica',
           question: `Selecciona la escritura correcta para esta palabra:`,
-          options: [...new Set(options)],
+          options,
           correctAnswer: wordObj.word,
           wordObj,
           rule
