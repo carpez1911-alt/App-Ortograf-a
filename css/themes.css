@@ -1,0 +1,45 @@
+/* ==========================================================================
+   ORTOGRAFÍA INTELIGENTE - THEMES & DARK MODE
+   ========================================================================== */
+
+body.dark-mode {
+  --primary-rgb: 129, 140, 248;
+  --primary: #818CF8;
+  --primary-hover: #6366F1;
+  --primary-light: #1E1B4B;
+  
+  --secondary: #A78BFA;
+  --secondary-hover: #8B5CF6;
+  --secondary-light: #2E1065;
+  
+  --bg-main: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-surface-hover: #334155;
+  --bg-glass: rgba(30, 41, 59, 0.85);
+  
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-light: #64748B;
+  --border-color: #334155;
+  
+  --success: #34D399;
+  --success-light: #064E3B;
+  --success-border: #065F46;
+  
+  --error: #F87171;
+  --error-light: #451A1A;
+  --error-border: #7F1D1D;
+  
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .hero-dashboard {
+  background: linear-gradient(135deg, #4338CA, #6D28D9);
+}
+
+body.dark-mode .option-btn {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}

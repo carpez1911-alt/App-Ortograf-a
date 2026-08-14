@@ -1,0 +1,128 @@
+/* ==========================================================================
+   ORTOGRAFÍA INTELIGENTE - RESPONSIVE STYLES & MOBILE OVERLAP FIX
+   ========================================================================== */
+
+/* Mobile Bottom Navigation Bar */
+.bottom-nav {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 65px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  padding: 0.25rem 0.5rem;
+  z-index: 900;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 1024px) {
+  .bottom-nav {
+    display: none !important;
+  }
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.bottom-nav-item.active {
+  color: var(--primary);
+}
+
+.bottom-nav-item .icon {
+  font-size: 1.3rem;
+}
+
+/* Espaciado de seguridad para evitar solapamiento con la barra inferior en móviles */
+@media (max-width: 1023px) {
+  .sidebar {
+    display: none !important;
+  }
+
+  .main-content {
+    padding-bottom: 90px !important; /* Espacio garantizado arriba de la barra inferior */
+  }
+
+  .view-container {
+    padding: 1rem 0.85rem 6rem 0.85rem !important; /* 6rem inferior previene cortes */
+  }
+
+  .hero-dashboard {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  /* Modales en teléfonos */
+  #modal-create-reading {
+    padding: 0.75rem !important;
+    padding-bottom: 5rem !important;
+    z-index: 10000 !important;
+  }
+
+  #modal-create-reading .card {
+    max-height: 80vh !important;
+    margin-bottom: 3rem !important;
+  }
+
+  /* Notificaciones Toast en teléfonos */
+  #toast-container {
+    bottom: 5rem !important;
+    right: 1rem !important;
+    left: 1rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .top-header {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .stats-bar {
+    gap: 0.4rem;
+  }
+
+  .stat-pill {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .exercise-container {
+    padding: 1.25rem 1rem 2.5rem 1rem !important;
+    margin: 0.5rem 0 3.5rem 0 !important;
+  }
+
+  .exercise-question {
+    font-size: 1.15rem;
+  }
+
+  .feedback-panel {
+    margin-bottom: 1.5rem !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .stat-pill span {
+    display: none;
+  }
+}
