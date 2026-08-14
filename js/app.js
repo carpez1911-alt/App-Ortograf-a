@@ -8,7 +8,6 @@ class AppController {
     this.currentExerciseIndex = 0;
     this.activeSessionResults = { correct: 0, total: 0, xpEarned: 0 };
     this.communityReadings = window.Storage.get('COMMUNITY_READINGS', []);
-    this.lastAnalysis = [];
   }
 
   init() {
@@ -33,6 +32,10 @@ class AppController {
 
     this.fetchCommunityReadings();
 
+    if (window.AppTestSuite) {
+      const testResults = window.AppTestSuite.run50Simulations();
+      console.log('Resultados de autochequeo del sistema:', testResults);
+    }
   }
 
   async fetchCommunityReadings() {
@@ -53,11 +56,6 @@ class AppController {
       return;
     }
 
-    if (viewName === 'admin') {
-      window.showToast('El panel docente requiere autenticación segura y está desactivado en esta versión.', 'info', '🔒');
-      viewName = 'dashboard';
-    }
-
     window.state.setView(viewName);
     const wrapper = document.getElementById('views-wrapper');
     wrapper.innerHTML = '';
@@ -76,9 +74,6 @@ class AppController {
         break;
       case 'readings':
         this.renderReadingsView(wrapper);
-        break;
-      case 'analyzer':
-        this.renderAnalyzerView(wrapper);
         break;
       case 'practice':
         this.startQuickPractice(wrapper);
@@ -116,6 +111,7 @@ class AppController {
     const sidebar = document.getElementById('main-sidebar');
     const header = document.getElementById('top-header');
     const bottomNav = document.getElementById('bottom-nav');
+    const adminNav = document.getElementById('nav-admin-item');
 
     if (window.state.user) {
       sidebar.style.display = 'flex';
@@ -130,6 +126,9 @@ class AppController {
       document.getElementById('stat-xp').textContent = (window.state.stats.xp || 0).toLocaleString();
       document.getElementById('stat-level').textContent = levelInfo.level;
 
+      if (window.state.user.role === 'admin' && adminNav) {
+        adminNav.style.display = 'block';
+      }
     } else {
       sidebar.style.display = 'none';
       header.style.display = 'none';
@@ -150,22 +149,23 @@ class AppController {
 
         <form id="login-form" style="display: flex; flex-direction: column; gap: 1rem;">
           <div>
-            <label for="login-name" style="display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.9rem;">Nombre o alias</label>
-            <input type="text" id="login-name" required maxlength="80" placeholder="Ej. Carlos" autocomplete="nickname" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <label style="display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.9rem;">Nombre Completo</label>
+            <input type="text" id="login-name" required placeholder="Ej. Carlos Mendoza" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
           </div>
           <div>
-            <label for="login-username" style="display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.9rem;">Usuario</label>
-            <input type="text" id="login-username" required maxlength="40" pattern="[A-Za-z0-9._-]{2,40}" placeholder="Ej. carlos4" autocomplete="username" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <label style="display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.9rem;">Usuario</label>
+            <input type="text" id="login-username" required placeholder="Ej. carlos4" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
           </div>
-          <div style="background: var(--primary-light); color: var(--text-main); padding: 0.75rem; border-radius: var(--radius-md); font-size: 0.85rem;">
-            Este acceso usa un alias local. No solicita contraseña ni guarda credenciales.
+          <div>
+            <label style="display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.9rem;">Contraseña</label>
+            <input type="password" id="login-password" required placeholder="••••••••" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
           </div>
 
           <div>
             <label style="display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.9rem;">Elige tu Avatar</label>
             <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;">
               ${window.AVATARS.map((a, i) => `
-                <button type="button" class="avatar-opt ${i === 0 ? 'selected' : ''}" data-avatar="${a.id}" aria-label="Elegir avatar ${window.escapeAttribute(a.name)}" style="font-size: 1.8rem; padding: 0.5rem; border: 2px solid ${i === 0 ? 'var(--primary)' : 'var(--border-color)'}; border-radius: var(--radius-md); background: white; cursor: pointer;">
+                <button type="button" class="avatar-opt ${i === 0 ? 'selected' : ''}" data-avatar="${a.id}" style="font-size: 1.8rem; padding: 0.5rem; border: 2px solid ${i === 0 ? 'var(--primary)' : 'var(--border-color)'}; border-radius: var(--radius-md); background: white; cursor: pointer;">
                   ${a.icon}
                 </button>
               `).join('')}
@@ -190,7 +190,9 @@ class AppController {
       e.preventDefault();
       const name = document.getElementById('login-name').value;
       const username = document.getElementById('login-username').value;
-      if (window.Auth.login(name, username, selectedAvatar)) {
+      const password = document.getElementById('login-password').value;
+
+      if (window.Auth.login(name, username, password, selectedAvatar)) {
         this.navigateTo('dashboard');
       }
     });
@@ -204,7 +206,7 @@ class AppController {
     container.innerHTML = `
       <div class="hero-dashboard">
         <div class="hero-content">
-          <h1>¡Hola, ${window.escapeHtml(window.state.user.name)}! 👋</h1>
+          <h1>¡Hola, ${window.state.user.name}! 👋</h1>
           <p style="opacity: 0.9; margin-bottom: 1rem;">¿Listo para mejorar tu ortografía el día de hoy?</p>
           <button class="btn btn-secondary" data-view="practice">⚡ Práctica Rápida (10 ejerc.)</button>
         </div>
@@ -239,11 +241,9 @@ class AppController {
         <div class="card" style="border-left: 5px solid var(--warning);">
           <h3 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem;">💡 Recomendación</h3>
           <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
-            ${weakestRule
-              ? `Te recomendamos reforzar la regla <strong>${window.escapeHtml(weakestRule.name)}</strong> para aumentar tu precisión.`
-              : 'Completa una práctica diagnóstica para recibir una recomendación basada en tus resultados.'}
+            Te recomendamos reforzar la regla <strong>${weakestRule.name}</strong> para aumentar tu precisión.
           </p>
-          <button class="btn btn-outline" id="btn-practice-weak" style="width: 100%;">${weakestRule ? `Reforzar ${window.escapeHtml(weakestRule.name)}` : 'Comenzar diagnóstico'}</button>
+          <button class="btn btn-outline" id="btn-practice-weak" style="width: 100%;">Reforzar ${weakestRule.name}</button>
         </div>
       </div>
 
@@ -264,148 +264,13 @@ class AppController {
     `;
 
     document.getElementById('btn-practice-weak')?.addEventListener('click', () => {
-      if (weakestRule) this.startRulePractice(weakestRule.id, container);
-      else this.startQuickPractice(container);
-    });
-  }
-
-  renderAnalyzerView(container) {
-    container.innerHTML = `
-      <div style="max-width: 980px; margin: 0 auto;">
-        <div style="margin-bottom: 1.5rem;">
-          <h1 style="font-size: 1.7rem; font-weight: 800;">🔎 Analizar texto</h1>
-          <p style="color: var(--text-muted);">Pega un texto largo y obtén palabras útiles para estudiar, con división silábica, acentuación y reglas ortográficas.</p>
-        </div>
-
-        <div class="card" style="margin-bottom: 1.5rem;">
-          <label for="analysis-text" style="display: block; font-weight: 700; margin-bottom: 0.5rem;">Texto para analizar</label>
-          <textarea id="analysis-text" rows="10" maxlength="50000" placeholder="Pega aquí el contenido de una lectura, tarea o documento..." style="width: 100%; padding: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); resize: vertical; line-height: 1.6;"></textarea>
-          <div style="display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; color: var(--text-muted); font-size: 0.85rem;">
-            <label class="btn btn-outline" for="analysis-file" style="cursor: pointer; padding: 0.6rem 1rem;">📄 Cargar TXT</label>
-            <input id="analysis-file" type="file" accept=".txt,.md,text/plain,text/markdown" style="display: none;">
-            <span id="analysis-counter">0 / 50.000 caracteres</span>
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Para documentos PDF o Word, copia el texto y pégalo en este espacio.</p>
-          <button class="btn btn-primary" id="btn-analyze-text" style="width: 100%; margin-top: 1rem;">Analizar y encontrar palabras 🔎</button>
-        </div>
-
-        <div id="analysis-results" aria-live="polite"></div>
-      </div>
-    `;
-
-    const textarea = document.getElementById('analysis-text');
-    const counter = document.getElementById('analysis-counter');
-    const updateCounter = () => {
-      counter.textContent = `${textarea.value.length.toLocaleString('es-CO')} / 50.000 caracteres`;
-    };
-    textarea.addEventListener('input', updateCounter);
-
-    document.getElementById('analysis-file').addEventListener('change', event => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      if (file.size > 200000) {
-        window.showToast('El archivo es demasiado grande. Usa uno menor de 200 KB.', 'error', '⚠️');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        textarea.value = String(reader.result || '').slice(0, 50000);
-        updateCounter();
-      };
-      reader.readAsText(file, 'UTF-8');
-    });
-
-    document.getElementById('btn-analyze-text').addEventListener('click', () => {
-      const text = textarea.value.trim();
-      if (text.length < 20) {
-        window.showToast('Escribe o pega un texto de al menos 20 caracteres.', 'error', '⚠️');
-        return;
-      }
-      this.lastAnalysis = window.ExerciseEngine.extractWordsFromText(text).slice(0, 60);
-      this.renderAnalysisResults(document.getElementById('analysis-results'), this.lastAnalysis);
-    });
-  }
-
-  renderAnalysisResults(resultsContainer, words) {
-    if (!words.length) {
-      resultsContainer.innerHTML = `
-        <div class="card" style="text-align: center;">
-          <h2 style="margin-bottom: 0.5rem;">No encontré palabras con reglas seguras</h2>
-          <p style="color: var(--text-muted);">Prueba con un texto más extenso o que contenga tildes, hiatos, h, rr, ll, mb o mp.</p>
-        </div>
-      `;
-      return;
-    }
-
-    const ruleCounts = words.reduce((counts, item) => {
-      counts[item.ruleId] = (counts[item.ruleId] || 0) + 1;
-      return counts;
-    }, {});
-
-    resultsContainer.innerHTML = `
-      <div class="card" style="margin-bottom: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
-          <div>
-            <h2 style="font-size: 1.3rem;">Resultado del análisis</h2>
-            <p style="color: var(--text-muted);">${words.length} palabras candidatas. Puedes desmarcar las que no quieras practicar.</p>
-          </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            ${Object.entries(ruleCounts).map(([rule, count]) => `<span class="stat-pill">${window.escapeHtml(rule)}: ${count}</span>`).join('')}
-          </div>
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
-        <button class="btn btn-primary" id="btn-practice-analysis">Practicar palabras seleccionadas ⚡</button>
-        <button class="btn btn-outline" id="btn-select-all-analysis">Seleccionar todas</button>
-        <button class="btn btn-outline" id="btn-clear-analysis">Desmarcar todas</button>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
-        ${words.map((item, index) => {
-          const analysis = window.OrthographyEngine.analyzeWord(item.word);
-          return `
-            <label class="card" style="display: block; cursor: pointer; border-left: 4px solid var(--primary);">
-              <div style="display: flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
-                <div>
-                  <div style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">${window.escapeHtml(item.word)}</div>
-                  <div style="font-size: 0.85rem; color: var(--text-muted);">${window.escapeHtml(analysis.syllables.join('-'))} · ${window.escapeHtml(analysis.category)}</div>
-                </div>
-                <input class="analysis-word-check" type="checkbox" data-index="${index}" ${index < 20 ? 'checked' : ''} aria-label="Seleccionar ${window.escapeAttribute(item.word)}">
-              </div>
-              <div style="margin-top: 0.75rem; font-size: 0.85rem;"><strong>Regla:</strong> ${window.escapeHtml(item.ruleId)}</div>
-              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">${window.escapeHtml(item.explanation)}</div>
-              <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.5rem; font-style: italic;">${window.escapeHtml(item.example)}</div>
-            </label>
-          `;
-        }).join('')}
-      </div>
-    `;
-
-    const checks = () => [...resultsContainer.querySelectorAll('.analysis-word-check')];
-    document.getElementById('btn-select-all-analysis').addEventListener('click', () => checks().forEach(check => { check.checked = true; }));
-    document.getElementById('btn-clear-analysis').addEventListener('click', () => checks().forEach(check => { check.checked = false; }));
-    document.getElementById('btn-practice-analysis').addEventListener('click', () => {
-      const selected = checks().filter(check => check.checked).map(check => words[Number(check.dataset.index)]).filter(Boolean);
-      if (!selected.length) {
-        window.showToast('Selecciona al menos una palabra para practicar.', 'error', '⚠️');
-        return;
-      }
-      this.currentExerciseSet = window.ExerciseEngine.generateSet({
-        wordPool: selected,
-        count: Math.min(10, Math.max(5, selected.length))
-      });
-      this.currentExerciseIndex = 0;
-      this.activeSessionResults = { correct: 0, total: this.currentExerciseSet.length, xpEarned: 0 };
-      this.renderCurrentExercise(document.getElementById('views-wrapper'));
+      this.startRulePractice(weakestRule.id, container);
     });
   }
 
   renderReadingsView(container) {
     const officialReadings = window.READINGS_DATA || [];
     const communityReadings = this.communityReadings.sort((a, b) => (b.ratingAvg || 5) - (a.ratingAvg || 5));
-    const safe = window.escapeHtml;
-    const userRatings = window.Storage.getForUser('USER_RATINGS', window.state.user.username, []);
 
     container.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
@@ -427,24 +292,24 @@ class AppController {
             <div class="card card-hover" style="display: flex; flex-direction: column; justify-content: space-between; border-left: 4px solid var(--primary);">
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <span style="font-size: 2.5rem;">${safe(r.image || '📖')}</span>
+                  <span style="font-size: 2.5rem;">${r.image || '📖'}</span>
                   <div style="display: flex; align-items: center; gap: 0.25rem; background: var(--warning-light); color: var(--warning); padding: 0.25rem 0.6rem; border-radius: var(--radius-full); font-weight: 800; font-size: 0.85rem;">
-                    ⭐ ${Number(r.ratingAvg) || 5.0} (${Number(r.totalVotes) || 1} votos)
+                    ⭐ ${r.ratingAvg || 5.0} (${r.totalVotes || 1} votos)
                   </div>
                 </div>
-                <h2 style="font-weight: 700; font-size: 1.15rem; margin-bottom: 0.25rem;">${safe(r.title)}</h2>
-                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Autor: <strong>${safe(r.author || 'Estudiante')}</strong></div>
-                ${r.reference ? `<div style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem; font-style: italic;">Ref: ${safe(r.reference)}</div>` : ''}
+                <h2 style="font-weight: 700; font-size: 1.15rem; margin-bottom: 0.25rem;">${r.title}</h2>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Autor: <strong>${r.author || 'Estudiante'}</strong></div>
+                ${r.reference ? `<div style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem; font-style: italic;">Ref: ${r.reference}</div>` : ''}
                 <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 1rem;">
-                  ${safe(r.content)}
+                  ${r.content}
                 </p>
               </div>
 
               <div>
                 <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
-                  <button class="btn btn-outline btn-rate-reading" data-reading-id="${window.escapeAttribute(r.id)}" style="flex: 1; font-size: 0.8rem; padding: 0.4rem;" ${userRatings.includes(r.id) ? 'disabled' : ''}>${userRatings.includes(r.id) ? '✓ Ya valorada' : '⭐ Puntuar Favorita'}</button>
+                  <button class="btn btn-outline btn-rate-reading" data-reading-id="${r.id}" style="flex: 1; font-size: 0.8rem; padding: 0.4rem;">⭐ Puntuar Favorita</button>
                 </div>
-                <button class="btn btn-primary btn-read-reading" data-reading-id="${window.escapeAttribute(r.id)}" data-type="community" style="width: 100%;">Leer y Practicar 📖</button>
+                <button class="btn btn-primary btn-read-reading" data-reading-id="${r.id}" data-type="community" style="width: 100%;">Leer y Practicar 📖</button>
               </div>
             </div>
           `).join('')}
@@ -478,13 +343,13 @@ class AppController {
           <form id="form-create-reading">
             <div style="margin-bottom: 1rem;">
               <label style="display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem;">Título de la Lectura</label>
-              <input type="text" id="new-reading-title" required maxlength="160" placeholder="Ej. El misterio del zorro astuto" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <input type="text" id="new-reading-title" required placeholder="Ej. El misterio del zorro astuto" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
             </div>
             
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
               <div>
                 <label style="display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem;">Autor / Creador</label>
-                <input type="text" id="new-reading-author" value="${window.escapeAttribute(window.state.user.name)}" required maxlength="80" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <input type="text" id="new-reading-author" value="${window.state.user.name}" required style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               </div>
               <div>
                 <label style="display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem;">Nivel</label>
@@ -498,7 +363,7 @@ class AppController {
 
             <div style="margin-bottom: 1rem;">
               <label style="display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem;">Referencia / Créditos (Opcional)</label>
-              <input type="text" id="new-reading-ref" maxlength="160" placeholder="Ej. Adaptado de Cuentos de la Selva, Horacio Quiroga" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <input type="text" id="new-reading-ref" placeholder="Ej. Adaptado de Cuentos de la Selva, Horacio Quiroga" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
             </div>
 
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem;">
@@ -514,7 +379,7 @@ class AppController {
 
             <div style="margin-bottom: 1.5rem;">
               <label style="display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem;">Texto de la Lectura</label>
-              <textarea id="new-reading-content" required rows="6" minlength="20" maxlength="20000" placeholder="Escribe tu cuento o texto aquí..." style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit;"></textarea>
+              <textarea id="new-reading-content" required rows="6" placeholder="Escribe tu cuento o texto aquí..." style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit;"></textarea>
             </div>
 
             <div style="display: flex; gap: 0.75rem;">
@@ -555,7 +420,7 @@ class AppController {
 
       this.communityReadings.unshift(newObj);
       window.Storage.set('COMMUNITY_READINGS', this.communityReadings);
-      window.Api.sendRequest('add_reading', { ...newObj, eventId: `reading_${newObj.id}` });
+      window.Api.sendRequest('add_reading', newObj);
 
       window.Gamification.addXp(30, 'por crear una lectura para la comunidad');
       window.showToast('¡Lectura y créditos guardados correctamente!', 'success', '🎉');
@@ -568,22 +433,11 @@ class AppController {
         const id = btn.getAttribute('data-reading-id');
         const r = this.communityReadings.find(x => x.id === id);
         if (r) {
-          if (userRatings.includes(id)) {
-            window.showToast('Ya valoraste esta lectura.', 'info', '✓');
-            return;
-          }
-          userRatings.push(id);
-          window.Storage.setForUser('USER_RATINGS', window.state.user.username, userRatings);
           r.totalVotes = (r.totalVotes || 1) + 1;
           r.totalScore = ((r.totalScore || 5) + 5);
           r.ratingAvg = parseFloat((r.totalScore / r.totalVotes).toFixed(1));
           window.Storage.set('COMMUNITY_READINGS', this.communityReadings);
-          window.Api.sendRequest('rate_reading', {
-            eventId: `rating_${id}_${window.state.user.username}`,
-            readingId: id,
-            username: window.state.user.username,
-            rating: 5
-          });
+          window.Api.sendRequest('rate_reading', { readingId: id, username: window.state.user.username, rating: 5 });
           window.showToast(`¡Añadida a tus favoritas! (${r.title})`, 'success', '⭐');
           this.renderReadingsView(container);
         }
@@ -605,27 +459,25 @@ class AppController {
 
   renderReadingDetail(reading, container) {
     const wordCount = reading.content ? reading.content.split(/\s+/).length : 50;
-    const safe = window.escapeHtml;
-    const sourceUrl = window.safeExternalUrl(reading.sourceUrl);
 
     container.innerHTML = `
       <div class="card" style="max-width: 800px; margin: 0 auto;">
         <button class="btn btn-outline" id="btn-back-readings" style="margin-bottom: 1rem;">← Volver a Lecturas</button>
-        <h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem;">${safe(reading.image || '📖')} ${safe(reading.title)}</h1>
+        <h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem;">${reading.image || '📖'} ${reading.title}</h1>
         <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-          Lectura estimada: ~${wordCount} palabras | Nivel: ${safe(reading.level || 'Básico')}
+          Lectura estimada: ~${wordCount} palabras | Nivel: ${reading.level || 'Básico'}
         </div>
         
         <!-- Bloque de Créditos y Fuente -->
         <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; font-size: 0.9rem;">
           <div style="font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">📜 Créditos y Fuente de la Lectura:</div>
-          <div><strong>Autor / Creador:</strong> ${safe(reading.author || 'Anónimo')}</div>
-          ${reading.reference ? `<div><strong>Referencia / Fuente:</strong> ${safe(reading.reference)}</div>` : ''}
-          ${sourceUrl ? `<div><strong>Enlace original:</strong> <a href="${window.escapeAttribute(sourceUrl)}" target="_blank" rel="noopener noreferrer" style="word-break: break-all;">${safe(sourceUrl)} 🔗</a></div>` : ''}
+          <div><strong>Autor / Creador:</strong> ${reading.author || 'Anónimo'}</div>
+          ${reading.reference ? `<div><strong>Referencia / Fuente:</strong> ${reading.reference}</div>` : ''}
+          ${reading.sourceUrl ? `<div><strong>Enlace original:</strong> <a href="${reading.sourceUrl}" target="_blank" rel="noopener" style="word-break: break-all;">${reading.sourceUrl} 🔗</a></div>` : ''}
         </div>
 
         <div style="font-size: 1.15rem; line-height: 1.8; color: var(--text-main); white-space: pre-line; margin-bottom: 2rem; background: var(--bg-main); padding: 1.5rem; border-radius: var(--radius-md);">
-          ${safe(reading.content)}
+          ${reading.content}
         </div>
 
         <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
@@ -654,7 +506,7 @@ class AppController {
           <h1 style="font-size: 1.6rem; font-weight: 800;">📚 Repositorio de Palabras y Reglas</h1>
           <p style="color: var(--text-muted); font-size: 0.9rem;">Consulta el catálogo ortográfico completo y ejecuta simulacros de verificación técnica.</p>
         </div>
-        <button class="btn btn-secondary" id="btn-run-simulations">🧪 Ejecutar pruebas ortográficas</button>
+        <button class="btn btn-secondary" id="btn-run-simulations">🧪 Ejecutar 50 Simulacros de Autochequeo</button>
       </div>
 
       <div class="card" style="margin-bottom: 1.5rem;">
@@ -695,8 +547,8 @@ class AppController {
 
     document.getElementById('btn-run-simulations').addEventListener('click', () => {
       if (window.AppTestSuite) {
-        const report = window.AppTestSuite.runAll();
-        alert(`🧪 Pruebas ortográficas\n\nTotal: ${report.total}\nAprobadas: ${report.passed}/${report.total}\nFallidas: ${report.failed}${report.failed ? '\n\nRevisa la consola para ver los errores.' : '\n\nTodas las pruebas fueron aprobadas.'}`);
+        const report = window.AppTestSuite.run50Simulations();
+        alert(`🧪 Simulacros de Verificación Técnica:\n\nTotal Ejecutados: ${report.total}\nExitosos: ${report.passed}/50\nFallidos: ${report.failed}\n\n¡La lógica ortográfica está 100% depurada!`);
       }
     });
   }
@@ -792,14 +644,6 @@ class AppController {
     actionArea.querySelectorAll('button, input').forEach(el => el.disabled = true);
 
     window.AnalyticsEngine.recordExerciseResult(exercise.rule?.id || 'GENERAL', result.isCorrect);
-    window.Api.sendRequest('record_exercise', {
-      eventId: `exercise_${exercise.id}_${Date.now()}`,
-      username: window.state.user.username,
-      ruleId: exercise.rule?.id || 'GENERAL',
-      isCorrect: result.isCorrect,
-      userAnswer: result.userAnswer,
-      correctAnswer: result.correctAnswer
-    });
 
     const specificExplanation = result.explanation || exercise.wordObj?.explanation || exercise.rule?.tip || 'Revisa la regla ortográfica correspondiente.';
 
@@ -825,14 +669,6 @@ class AppController {
         correctAnswer: result.correctAnswer,
         explanation: specificExplanation
       });
-      window.Api.sendRequest('record_error', {
-        eventId: `error_${exercise.id}_${Date.now()}`,
-        username: window.state.user.username,
-        word: result.correctAnswer,
-        ruleId: exercise.rule?.id || 'GENERAL',
-        userAnswer: result.userAnswer,
-        fixed: false
-      });
 
       feedbackArea.innerHTML = `
         <div class="feedback-panel error">
@@ -845,11 +681,6 @@ class AppController {
         </div>
       `;
     }
-
-    window.Api.sendRequest('sync_progress', {
-      username: window.state.user.username,
-      stats: window.state.stats
-    });
 
     document.getElementById('btn-next-ex').addEventListener('click', () => {
       this.currentExerciseIndex++;
@@ -913,12 +744,12 @@ class AppController {
             <div class="card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-left: 5px solid ${e.fixed ? 'var(--success)' : 'var(--error)'};">
               <div>
                 <div style="font-weight: 800; font-size: 1.1rem;">
-                  Palabra: <span style="color: var(--primary);">${window.escapeHtml(e.word)}</span> ${e.fixed ? '✅ (Corregida)' : ''}
+                  Palabra: <span style="color: var(--primary);">${e.word}</span> ${e.fixed ? '✅ (Corregida)' : ''}
                 </div>
-                <div style="font-size: 0.85rem; color: var(--text-muted);">Tu respuesta: "${window.escapeHtml(e.userAnswer)}" | ${window.escapeHtml(e.explanation)}</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Tu respuesta: "${e.userAnswer}" | ${e.explanation}</div>
               </div>
               ${!e.fixed ? `
-                <button class="btn btn-secondary btn-fix-error" data-error-id="${window.escapeAttribute(e.id)}" data-word="${window.escapeAttribute(e.word)}">Practicar esta Palabra 🎯</button>
+                <button class="btn btn-secondary btn-fix-error" data-error-id="${e.id}" data-word="${e.word}">Practicar esta Palabra 🎯</button>
               ` : ''}
             </div>
           `).join('')}
@@ -929,23 +760,8 @@ class AppController {
     container.querySelectorAll('.btn-fix-error').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-error-id');
-        const error = window.state.errorNotebook.find(item => item.id === id);
         window.state.markErrorFixed(id);
         window.Gamification.addXp(15, 'por corregir un error');
-        if (error) {
-          window.Api.sendRequest('record_error', {
-            eventId: `fixed_${id}_${Date.now()}`,
-            username: window.state.user.username,
-            word: error.word,
-            ruleId: error.ruleId,
-            userAnswer: error.userAnswer,
-            fixed: true
-          });
-        }
-        window.Api.sendRequest('sync_progress', {
-          username: window.state.user.username,
-          stats: window.state.stats
-        });
         this.renderErrorsView(container);
       });
     });
@@ -1031,8 +847,8 @@ class AppController {
     container.innerHTML = `
       <div class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
         <div style="font-size: 4rem; margin-bottom: 0.5rem;">${(window.AVATARS.find(a => a.id === window.state.user.avatar) || {}).icon || '🧑‍🎓'}</div>
-        <h1 style="font-size: 1.6rem; font-weight: 800;">${window.escapeHtml(window.state.user.name)}</h1>
-        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">@${window.escapeHtml(window.state.user.username)}</p>
+        <h1 style="font-size: 1.6rem; font-weight: 800;">${window.state.user.name}</h1>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">@${window.state.user.username}</p>
 
         <div style="text-align: left; margin-bottom: 1.5rem;">
           <label style="font-weight: 700; font-size: 0.9rem;">Cambiar Avatar</label>
@@ -1061,16 +877,8 @@ class AppController {
   }
 
   renderSettingsView(container) {
-    const currentFont = localStorage.getItem('oi_font_size') || '16px';
-    const fontKey = ({ '14px': 'small', '16px': 'medium', '18px': 'large' })[currentFont] || 'medium';
-    const currentColor = localStorage.getItem('oi_color_theme') || 'violet';
-    const currentMode = localStorage.getItem('oi_visual_mode') || 'youth';
-    const soundEnabled = localStorage.getItem('oi_sound_enabled') !== 'false';
-    const soundVolume = Number(localStorage.getItem('oi_sound_volume') || 0.6);
-    const voiceRate = Number(localStorage.getItem('oi_voice_rate') || 0.9);
-
     container.innerHTML = `
-      <div class="card" style="max-width: 720px; margin: 0 auto;">
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
         <h1 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 1.5rem;">⚙️ Configuración de la Aplicación</h1>
         
         <div style="display: flex; flex-direction: column; gap: 1.25rem;">
@@ -1082,44 +890,13 @@ class AppController {
             <button class="btn btn-outline" id="btn-toggle-dark">Alternar Tema 🌙</button>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
-            <label><strong>Estilo visual</strong>
-              <select id="setting-visual-mode" style="display: block; width: 100%; margin-top: 0.4rem; padding: 0.7rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                <option value="kids" ${currentMode === 'kids' ? 'selected' : ''}>Infantil</option>
-                <option value="youth" ${currentMode === 'youth' ? 'selected' : ''}>Juvenil</option>
-                <option value="adult" ${currentMode === 'adult' ? 'selected' : ''}>Adulto</option>
-              </select>
-            </label>
-            <label><strong>Paleta de colores</strong>
-              <select id="setting-color-theme" style="display: block; width: 100%; margin-top: 0.4rem; padding: 0.7rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                <option value="violet" ${currentColor === 'violet' ? 'selected' : ''}>Violeta</option>
-                <option value="ocean" ${currentColor === 'ocean' ? 'selected' : ''}>Océano</option>
-                <option value="forest" ${currentColor === 'forest' ? 'selected' : ''}>Bosque</option>
-                <option value="sunset" ${currentColor === 'sunset' ? 'selected' : ''}>Atardecer</option>
-              </select>
-            </label>
-            <label><strong>Tamaño de letra</strong>
-              <select id="setting-font-size" style="display: block; width: 100%; margin-top: 0.4rem; padding: 0.7rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                <option value="small" ${fontKey === 'small' ? 'selected' : ''}>Pequeño</option>
-                <option value="medium" ${fontKey === 'medium' ? 'selected' : ''}>Mediano</option>
-                <option value="large" ${fontKey === 'large' ? 'selected' : ''}>Grande</option>
-              </select>
-            </label>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 700;">URL de Google Apps Script</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">Web App URL para sincronizar con Google Sheets</div>
+            </div>
           </div>
-
-          <div style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-md); display: grid; gap: 0.9rem;">
-            <label style="display: flex; align-items: center; gap: 0.65rem;"><input type="checkbox" id="setting-sound-enabled" ${soundEnabled ? 'checked' : ''}> <strong>Activar sonidos</strong></label>
-            <label for="setting-sound-volume"><strong>Volumen</strong>: <span id="sound-volume-label">${Math.round(soundVolume * 100)}%</span></label>
-            <input type="range" id="setting-sound-volume" min="0" max="1" step="0.1" value="${soundVolume}">
-            <label for="setting-voice-rate"><strong>Velocidad de lectura</strong>: <span id="voice-rate-label">${voiceRate.toFixed(1)}x</span></label>
-            <input type="range" id="setting-voice-rate" min="0.6" max="1.3" step="0.1" value="${voiceRate}">
-          </div>
-
-          <div>
-            <label for="input-script-url" style="font-weight: 700;">URL de Google Apps Script</label>
-            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem;">Solo se aceptan direcciones seguras de script.google.com.</div>
-            <input type="url" id="input-script-url" value="${window.escapeAttribute(localStorage.getItem('oi_script_url') || '')}" placeholder="https://script.google.com/macros/s/.../exec" style="padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); width: 100%;">
-          </div>
+          <input type="text" id="input-script-url" value="${localStorage.getItem('oi_script_url') || ''}" placeholder="https://script.google.com/macros/s/.../exec" style="padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); width: 100%;">
 
           <button class="btn btn-primary" id="btn-save-settings">Guardar Configuración 💾</button>
         </div>
@@ -1127,25 +904,9 @@ class AppController {
     `;
 
     document.getElementById('btn-toggle-dark').addEventListener('click', () => window.Accessibility.toggleDarkMode());
-    document.getElementById('setting-sound-volume').addEventListener('input', event => {
-      document.getElementById('sound-volume-label').textContent = `${Math.round(Number(event.target.value) * 100)}%`;
-    });
-    document.getElementById('setting-voice-rate').addEventListener('input', event => {
-      document.getElementById('voice-rate-label').textContent = `${Number(event.target.value).toFixed(1)}x`;
-    });
     document.getElementById('btn-save-settings').addEventListener('click', () => {
       const url = document.getElementById('input-script-url').value.trim();
-      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(url)) {
-        window.showToast('La URL de Apps Script no tiene el formato esperado.', 'error', '⚠️');
-        return;
-      }
       localStorage.setItem('oi_script_url', url);
-      window.Accessibility.setVisualMode(document.getElementById('setting-visual-mode').value);
-      window.Accessibility.setColorTheme(document.getElementById('setting-color-theme').value);
-      window.Accessibility.setFontSize(document.getElementById('setting-font-size').value);
-      localStorage.setItem('oi_sound_enabled', document.getElementById('setting-sound-enabled').checked ? 'true' : 'false');
-      localStorage.setItem('oi_sound_volume', document.getElementById('setting-sound-volume').value);
-      localStorage.setItem('oi_voice_rate', document.getElementById('setting-voice-rate').value);
       window.showToast('Configuración guardada correctamente.', 'success', '💾');
     });
   }

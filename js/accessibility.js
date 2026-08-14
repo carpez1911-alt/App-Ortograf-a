@@ -13,8 +13,6 @@ window.Accessibility = {
     if (savedFontSize) {
       document.documentElement.style.fontSize = savedFontSize;
     }
-    document.body.dataset.colorTheme = localStorage.getItem('oi_color_theme') || 'violet';
-    document.body.dataset.visualMode = localStorage.getItem('oi_visual_mode') || 'youth';
   },
 
   toggleDarkMode() {
@@ -28,19 +26,5 @@ window.Accessibility = {
     const val = sizeMap[size] || '16px';
     document.documentElement.style.fontSize = val;
     localStorage.setItem('oi_font_size', val);
-  },
-
-  setColorTheme(theme) {
-    const allowed = ['violet', 'ocean', 'forest', 'sunset'];
-    const selected = allowed.includes(theme) ? theme : 'violet';
-    document.body.dataset.colorTheme = selected;
-    localStorage.setItem('oi_color_theme', selected);
-  },
-
-  setVisualMode(mode) {
-    const allowed = ['kids', 'youth', 'adult'];
-    const selected = allowed.includes(mode) ? mode : 'youth';
-    document.body.dataset.visualMode = selected;
-    localStorage.setItem('oi_visual_mode', selected);
   }
 };

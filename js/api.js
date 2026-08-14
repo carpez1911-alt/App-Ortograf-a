@@ -7,9 +7,6 @@ window.Api = {
     const scriptUrl = localStorage.getItem('oi_script_url') || window.CONFIG.GOOGLE_SCRIPT_URL;
 
     if (!scriptUrl || !navigator.onLine) {
-      if (action === 'get_readings') {
-        return { status: 'success', readings: [], offline: true };
-      }
       console.log(`[API OFFLINE] Guardando acción en cola local: ${action}`);
       window.Storage.addToSyncQueue(action, payload);
       return { success: true, offline: true };
@@ -23,9 +20,6 @@ window.Api = {
       });
 
       const result = await response.json();
-      if (!response.ok || result.status === 'error') {
-        throw new Error(result.message || `Error HTTP ${response.status}`);
-      }
       return result;
     } catch (error) {
       console.warn(`Error de conexión con Apps Script (${action}), guardando offline:`, error);
@@ -46,13 +40,11 @@ window.Api = {
     const remainingQueue = [];
     for (const item of queue) {
       try {
-        const response = await fetch(scriptUrl, {
+        await fetch(scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: item.action, payload: item.payload })
         });
-        const result = await response.json();
-        if (!response.ok || result.status === 'error') throw new Error(result.message || 'Error de sincronización');
       } catch (e) {
         remainingQueue.push(item);
       }

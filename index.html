@@ -3,119 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ortografía Inteligente - Tu Entrenador Personal</title>
-  <meta name="description" content="Plataforma configurable para analizar textos, estudiar palabras y practicar ortografía desde los 10 años.">
+  <title>Ortografía Inteligente 2.0 — Tu Entrenador Personal</title>
+  <meta name="description" content="Plataforma educativa inteligente y gamificada para aprender y practicar ortografía española de 4.º y 5.º grado.">
   
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✦</text></svg>">
   
-  <!-- Fonts -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
   
-  <!-- CSS Styles -->
+  <!-- CSS Design System -->
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/themes.css">
   
-  <!-- Manifest for PWA -->
+  <!-- PWA Manifest -->
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <div id="app">
-    <!-- Sidebar Navigation (Desktop) -->
-    <aside class="sidebar" id="main-sidebar" style="display: none;">
-      <div class="brand-header">
-        <div class="brand-icon">✦</div>
-        <div>
-          <div class="brand-title">ORTOGRAFÍA</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">INTELIGENTE</div>
-        </div>
-      </div>
-      
-      <ul class="nav-menu">
-        <li class="nav-item active" data-view="dashboard"><button>🏠 <span>Inicio</span></button></li>
-        <li class="nav-item" data-view="readings"><button>📖 <span>Lecturas</span></button></li>
-        <li class="nav-item" data-view="analyzer"><button>🔎 <span>Analizar texto</span></button></li>
-        <li class="nav-item" data-view="practice"><button>⚡ <span>Práctica Rápida</span></button></li>
-        <li class="nav-item" data-view="errors"><button>🎯 <span>Mis Errores</span></button></li>
-        <li class="nav-item" data-view="repository"><button>📚 <span>Repositorio</span></button></li>
-        <li class="nav-item" data-view="achievements"><button>🏆 <span>Logros</span></button></li>
-        <li class="nav-item" data-view="progress"><button>📊 <span>Mi Progreso</span></button></li>
-        <li class="nav-item" data-view="rules"><button>📜 <span>Reglas</span></button></li>
-        <li class="nav-item" data-view="profile"><button>👤 <span>Mi Perfil</span></button></li>
-        <li class="nav-item" data-view="settings"><button>⚙️ <span>Configuración</span></button></li>
-      </ul>
-    </aside>
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+  
+  <!-- Main Application Container -->
+  <div id="app"></div>
 
-    <!-- Main Content Container -->
-    <main class="main-content">
-      <!-- Top Stats Header -->
-      <header class="top-header" id="top-header" style="display: none;">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span id="header-avatar" style="font-size: 1.5rem;">🧑‍🎓</span>
-          <span id="header-user-name" style="font-weight: 700;">Estudiante</span>
-        </div>
-        
-        <div class="stats-bar">
-          <div class="stat-pill streak" title="Racha actual de días">🔥 <span id="stat-streak">1</span>d</div>
-          <div class="stat-pill xp" title="Puntos de Experiencia">⭐ <span id="stat-xp">0</span> XP</div>
-          <div class="stat-pill level" title="Nivel actual">🏆 Nivel <span id="stat-level">1</span></div>
-        </div>
-      </header>
-
-      <!-- Views Container -->
-      <div id="views-wrapper" class="view-container">
-        <!-- Views injected by app.js -->
-      </div>
-    </main>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav class="bottom-nav" id="bottom-nav" style="display: none;">
-      <button class="bottom-nav-item active" data-view="dashboard">
-        <span class="icon">🏠</span><span>Inicio</span>
-      </button>
-      <button class="bottom-nav-item" data-view="readings">
-        <span class="icon">📖</span><span>Lecturas</span>
-      </button>
-      <button class="bottom-nav-item" data-view="practice">
-        <span class="icon">⚡</span><span>Practicar</span>
-      </button>
-      <button class="bottom-nav-item" data-view="analyzer">
-        <span class="icon">🔎</span><span>Analizar</span>
-      </button>
-      <button class="bottom-nav-item" data-view="profile">
-        <span class="icon">👤</span><span>Perfil</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- JavaScript Scripts (Loaded in dependency order to support file:// protocol directly) -->
-  <script src="js/config.js"></script>
-  <script src="data/rules.js"></script>
-  <script src="data/words.js"></script>
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- SCRIPTS — Loaded in strict dependency order for file:// protocol  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  
+  <!-- 1. Global Configuration -->
+  <script src="js/core/config.js"></script>
+  
+  <!-- 2. Data Files -->
+  <script src="data/words_bank.js"></script>
   <script src="data/readings.js"></script>
   <script src="data/achievements.js"></script>
   <script src="data/challenges.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="js/orthography.js"></script>
+  
+  <!-- 3. Linguistics Engine -->
+  <script src="js/linguistics/syllabifier.js"></script>
+  <script src="js/linguistics/rules.js"></script>
+  <script src="js/linguistics/exceptions.js"></script>
+  <script src="js/linguistics/families.js"></script>
+  <script src="js/linguistics/distractors.js"></script>
+  <script src="js/linguistics/evaluator.js"></script>
+  
+  <!-- 4. Core Modules -->
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/core/auth.js"></script>
+  
+  <!-- 5. Engine Modules -->
+  <script src="js/engine/error_engine.js"></script>
+  <script src="js/engine/exercise_validator.js"></script>
   <script src="js/exercises.js"></script>
-  <script src="js/gamification.js"></script>
-  <script src="js/analytics.js"></script>
-  <script src="js/accessibility.js"></script>
-  <script src="js/tests.js"></script>
-  <script src="js/app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
-    }
-  </script>
+  <script src="js/engine/adaptive.js"></script>
+  <script src="js/engine/gamification.js"></script>
+  
+  <!-- 6. UI Modules -->
+  <script src="js/ui/utils.js"></script>
+  <script src="js/ui/accessibility.js"></script>
+  <script src="js/ui/reports.js"></script>
+  
+  <!-- 7. Main Application Controller (last) -->
+  <script src="js/ui/app.js"></script>
 </body>
 </html>

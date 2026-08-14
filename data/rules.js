@@ -77,19 +77,6 @@ window.RULES_DATA = [
     }
   },
   {
-    id: 'DIERESIS',
-    name: 'Uso de la diéresis',
-    category: 'Signos ortográficos',
-    description: 'Uso de la diéresis sobre la u en las combinaciones güe y güi.',
-    tip: 'La diéresis indica que la u debe pronunciarse: pingüino, vergüenza, bilingüe.',
-    examples: ['pingüino', 'vergüenza', 'bilingüe', 'cigüeña'],
-    difficulty: 2,
-    active: true,
-    explanations: {
-      'gue_gui': 'En güe y güi, la diéresis señala que la u se pronuncia.'
-    }
-  },
-  {
     id: 'TILDES',
     name: 'Acentuación y Tildes',
     category: 'Acentuación',
@@ -100,7 +87,7 @@ window.RULES_DATA = [
     active: true,
     explanations: {
       'agudas': 'Palabras Agudas: Llevan la fuerza de voz en la última sílaba. Llevan tilde cuando terminan en N, S o Vocal (ej. canción, café, volvió).',
-      'graves': 'Palabras graves: Llevan la fuerza de voz en la penúltima sílaba. Llevan tilde cuando no terminan en n, s o vocal (árbol, lápiz). En día, la tilde marca el hiato í-a.',
+      'graves': 'Palabras Graves: Llevan la fuerza de voz en la penúltima sílaba. Llevan tilde cuando NO terminan en N, S o Vocal (ej. árbol, lápiz, día).',
       'esdrujulas': 'Palabras Esdrújulas: Llevan la fuerza de voz en la antepenúltima sílaba. TODAS llevan tilde sin excepción (ej. música, pájaro, plátano).'
     }
   },
@@ -110,7 +97,7 @@ window.RULES_DATA = [
     category: 'Consonantes',
     description: 'Regla ortográfica de la combinación de la consonante M antes de B y P.',
     tip: 'Nunca se escribe N antes de B ni de P. Siempre debe escribirse M (ej. campo, tambor, compañero).',
-    examples: ['tambor', 'campo', 'sombrero', 'campana', 'trompeta', 'impresora'],
+    examples: ['tambor', 'campo', 'sombreo', 'campana', 'trompeta', 'impresora'],
     difficulty: 1,
     active: true,
     explanations: {

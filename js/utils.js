@@ -2,30 +2,6 @@
  * Utilidades y Helpers Generales
  */
 
-window.escapeHtml = function(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
-  })[char]);
-};
-
-window.escapeAttribute = window.escapeHtml;
-
-window.safeExternalUrl = function(value) {
-  try {
-    const url = new URL(String(value || ''));
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
-  } catch (error) {
-    return '';
-  }
-};
-
-window.getLocalDateKey = function(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
 // Notificaciones Toast
 window.showToast = function(message, type = 'info', icon = '💡') {
   let container = document.getElementById('toast-container');
@@ -37,11 +13,7 @@ window.showToast = function(message, type = 'info', icon = '💡') {
 
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
-  const iconSpan = document.createElement('span');
-  const messageSpan = document.createElement('span');
-  iconSpan.textContent = icon;
-  messageSpan.textContent = message;
-  toast.append(iconSpan, messageSpan);
+  toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -53,23 +25,12 @@ window.showToast = function(message, type = 'info', icon = '💡') {
 };
 
 // Reproducción de Sonidos Web Audio API
-let sharedAudioContext = null;
-
-function getAudioContext() {
-  if (!sharedAudioContext) {
-    sharedAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  if (sharedAudioContext.state === 'suspended') sharedAudioContext.resume();
-  return sharedAudioContext;
-}
-
 window.playSound = function(type) {
   const isSoundEnabled = localStorage.getItem('oi_sound_enabled') !== 'false';
   if (!isSoundEnabled) return;
 
   try {
-    const ctx = getAudioContext();
-    const volume = Math.min(1, Math.max(0, Number(localStorage.getItem('oi_sound_volume') || 0.6)));
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
@@ -79,7 +40,7 @@ window.playSound = function(type) {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
       osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
-      gain.gain.setValueAtTime(0.2 * volume, ctx.currentTime);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
       osc.start();
       osc.stop(ctx.currentTime + 0.3);
@@ -87,7 +48,7 @@ window.playSound = function(type) {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(220, ctx.currentTime); // A3
       osc.frequency.setValueAtTime(174.61, ctx.currentTime + 0.15); // F3
-      gain.gain.setValueAtTime(0.2 * volume, ctx.currentTime);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
       osc.start();
       osc.stop(ctx.currentTime + 0.35);
@@ -99,7 +60,7 @@ window.playSound = function(type) {
         noteOsc.connect(noteGain);
         noteGain.connect(ctx.destination);
         noteOsc.frequency.value = freq;
-        noteGain.gain.setValueAtTime(0.15 * volume, ctx.currentTime + idx * 0.1);
+        noteGain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.1);
         noteGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + idx * 0.1 + 0.2);
         noteOsc.start(ctx.currentTime + idx * 0.1);
         noteOsc.stop(ctx.currentTime + idx * 0.1 + 0.2);
@@ -115,8 +76,8 @@ window.speakText = function(text) {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = localStorage.getItem('oi_voice_language') || 'es-CO';
-    utterance.rate = Number(localStorage.getItem('oi_voice_rate') || 0.9);
+    utterance.lang = 'es-ES';
+    utterance.rate = 0.9;
     window.speechSynthesis.speak(utterance);
   }
 };

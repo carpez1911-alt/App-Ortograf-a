@@ -1,0 +1,72 @@
+/**
+ * ============================================================================
+ * ORTOGRAFÍA INTELIGENTE 2.0 — MOTOR DE REGLAS ORTOGRÁFICAS COMPLETO
+ * ============================================================================
+ * 30+ reglas independientes con explicaciones, ejemplos y contraejemplos.
+ * ============================================================================
+ */
+window.Rules = [
+  // ═══════════════════════════════════════════════════════════════════════════
+  // B / V
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"B_AFTER_M",category:"B/V",name:"B después de M",description:"Siempre se escribe B después de M.",explanation:"En español, siempre que escuches el sonido /b/ después de una M, debes escribir B y nunca V. Ejemplo: tambor, cambio, sombra.",examples:["tambor","cambio","sombra","bombero","hambre","diciembre","temblor","bombilla","nombre","cumbre"],counterExamples:["invierno","inventar","envase"],tip:"¡M y B van de la mano! Nunca se escribe MV.",difficulty:1,grade:"ambos",active:true },
+  { id:"V_AFTER_N",category:"B/V",name:"V después de N",description:"Siempre se escribe V después de N.",explanation:"La letra N siempre va seguida de V, nunca de B. Ejemplo: enviar, invento, invierno.",examples:["enviar","invento","invierno","invitar","envase","convencer","envoltura","conversación"],counterExamples:["tambor","cambio","bombero"],tip:"¡N y V son pareja! Nunca se escribe NB.",difficulty:1,grade:"ambos",active:true },
+  { id:"M_BEFORE_P",category:"B/V",name:"M antes de P",description:"Siempre se escribe M antes de P.",explanation:"Antes de la letra P siempre se escribe M, nunca N. Ejemplo: campo, campana, tiempo.",examples:["campo","campana","compañero","trompeta","computadora","impresora","tiempo","siempre","ejemplo","imposible"],counterExamples:[],tip:"¡M antes de P siempre! Nunca NP.",difficulty:1,grade:"ambos",active:true },
+  { id:"ABA_IMPERFECT",category:"B/V",name:"Terminaciones -aba (pretérito)",description:"Los verbos en pasado terminados en -aba siempre llevan B.",explanation:"Cuando hablamos en pasado imperfecto de verbos -ar, las terminaciones -aba, -abas, -ábamos siempre van con B.",examples:["cantaba","jugaba","bailaba","estaba","soñaba","caminaba","saltaba","amaba"],counterExamples:[],tip:"¡Todos los pasados en -aba van con B!",difficulty:2,grade:"ambos",active:true },
+  { id:"BIR_VERBS",category:"B/V",name:"Verbos terminados en -bir",description:"Los verbos terminados en -bir se escriben con B.",explanation:"Se escriben con B: escribir, recibir, describir, percibir, subir, etc. Excepciones: vivir, servir y hervir.",examples:["escribir","recibir","describir","percibir","subir","prohibir","exhibir","sucumbir"],counterExamples:["vivir","servir","hervir"],tip:"Los verbos en -bir llevan B, excepto vivir, servir y hervir.",difficulty:2,grade:"ambos",active:true },
+  { id:"BILIDAD_SUFFIX",category:"B/V",name:"Sufijo -bilidad",description:"Las palabras terminadas en -bilidad se escriben con B.",explanation:"El sufijo -bilidad siempre va con B. Ejemplo: responsabilidad, amabilidad, posibilidad.",examples:["responsabilidad","amabilidad","posibilidad","visibilidad","habilidad","probabilidad","sensibilidad"],counterExamples:["movilidad","civilidad"],tip:"¡-bilidad siempre con B! (excepto movilidad y civilidad)",difficulty:3,grade:"5to",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // G / J
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"G_J_AJE",category:"G/J",name:"Palabras terminadas en -aje",description:"Las palabras que terminan en -aje se escriben con J.",explanation:"Los sustantivos terminados en -aje siempre llevan J. Ejemplo: viaje, mensaje, garaje, paisaje.",examples:["viaje","mensaje","garaje","paisaje","equipaje","lenguaje","coraje","salvaje","aterrizaje","personaje"],counterExamples:[],tip:"El sufijo -aje siempre lleva J.",difficulty:2,grade:"ambos",active:true },
+  { id:"GER_GIR_VERBS",category:"G/J",name:"Verbos en -ger y -gir",description:"Los verbos terminados en -ger y -gir se escriben con G.",explanation:"Se escriben con G: proteger, recoger, dirigir, elegir, corregir, exigir. Excepciones: tejer y crujir.",examples:["proteger","recoger","dirigir","elegir","corregir","exigir","escoger","encoger"],counterExamples:["tejer","crujir"],tip:"Los verbos en -ger/-gir llevan G, excepto tejer y crujir.",difficulty:3,grade:"5to",active:true },
+  { id:"GEO_PREFIX",category:"G/J",name:"Prefijo geo-",description:"Las palabras que empiezan con el prefijo geo- se escriben con G.",explanation:"El prefijo geo- (tierra) siempre va con G. Ejemplo: geografía, geometría, geología.",examples:["geografía","geometría","geología","geopolítica","geotermia"],counterExamples:[],tip:"geo- (tierra) siempre con G.",difficulty:2,grade:"5to",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // C / S / Z
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"Z_PLURAL",category:"C/S/Z",name:"Plural de palabras con Z → CES",description:"Las palabras terminadas en Z forman su plural cambiando Z por C.",explanation:"Cuando una palabra singular termina en Z, su plural cambia la Z por CES. Ejemplo: pez → peces, luz → luces.",examples:["pez→peces","luz→luces","lápiz→lápices","feliz→felices","raíz→raíces","nuez→nueces","vez→veces","nariz→narices"],counterExamples:[],tip:"¡Z en singular se transforma en CES en plural!",difficulty:2,grade:"ambos",active:true },
+  { id:"CION_WORDS",category:"C/S/Z",name:"Terminación -ción",description:"Se escriben con C los sustantivos terminados en -ción derivados de palabras con -to o -dor.",explanation:"Los sustantivos terminados en -ción se escriben con C cuando provienen de palabras con -to, -tor, -do, -dor. Ejemplo: canción (canto), educación (educador).",examples:["canción","acción","educación","atención","revolución","dirección","construcción","producción"],counterExamples:["televisión","decisión","confusión","visión"],tip:"-ción lleva C si viene de -to o -dor. -sión lleva S si viene de -so o -sor.",difficulty:3,grade:"5to",active:true },
+  { id:"CITO_DIMINUTIVE",category:"C/S/Z",name:"Diminutivos -cito y -cillo",description:"Los diminutivos -cito y -cillo se escriben con C.",explanation:"Los diminutivos formados con -cito, -cita, -cillo, -cilla siempre llevan C.",examples:["pececito","pancito","corazoncito","vocecita","florecilla","pueblecito","rinconcito"],counterExamples:[],tip:"Los diminutivos -cito/-cillo siempre con C.",difficulty:2,grade:"ambos",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // H
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"H_HUE_HIE",category:"H",name:"Palabras con hue- y hie-",description:"Las palabras que empiezan por los diptongos hue- y hie- llevan H.",explanation:"Siempre que una palabra empiece con los sonidos /ue/ o /ie/, se debe escribir una H al inicio.",examples:["huevo","hueso","hielo","hierba","huella","huerto","hiena","huelga","huérfano","hierro"],counterExamples:[],tip:"Si empieza con ue o ie, ¡ponle H!",difficulty:2,grade:"ambos",active:true },
+  { id:"H_VERBS",category:"H",name:"Verbos haber, hacer, hablar, hallar",description:"Los verbos haber, hacer, hablar, hallar y habitar siempre llevan H.",explanation:"Todas las formas conjugadas de estos verbos conservan la H inicial.",examples:["hacer","hablar","haber","hallar","habitar","hecho","hice","habló","hubo","hallaron"],counterExamples:["a ver (ver)","echar (no es hacer)"],tip:"Hacer, hablar, haber y hallar: ¡siempre con H!",difficulty:2,grade:"ambos",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // LL / Y
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"ILLO_SUFFIX",category:"LL/Y",name:"Sufijos -illo e -illa",description:"Las palabras terminadas en -illo e -illa se escriben con LL.",explanation:"Los sufijos diminutivos -illo, -illa siempre se escriben con LL.",examples:["castillo","amarillo","cepillo","ardilla","silla","anillo","cuchillo","ladrillo","pajarillo","tortilla"],counterExamples:[],tip:"-illo e -illa siempre con LL.",difficulty:1,grade:"ambos",active:true },
+  { id:"Y_VERB_FORMS",category:"LL/Y",name:"Y en conjugaciones verbales",description:"Los verbos que no tienen LL ni Y en el infinitivo llevan Y en sus conjugaciones.",explanation:"Verbos como leer, caer, oír, construir llevan Y en algunas formas: leyó, cayó, oyó, construyó.",examples:["leyó","cayó","oyó","construyó","huyó","creyó","leyendo","cayendo","oyendo"],counterExamples:[],tip:"Leer → leyó, caer → cayó, oír → oyó. ¡Y en la conjugación!",difficulty:2,grade:"ambos",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // R / RR
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"RR_BETWEEN_VOWELS",category:"R/RR",name:"RR entre vocales",description:"Se escribe RR entre dos vocales cuando el sonido es fuerte.",explanation:"La doble R (RR) se usa exclusivamente entre dos vocales para el sonido fuerte. Al inicio de palabra o después de consonante, se usa una sola R.",examples:["perro","carro","tierra","correr","barrio","pizarra","ferrocarril","arroyo","burro","arriba"],counterExamples:["rosa","ratón","rey","Enrique","alrededor"],tip:"Sonido fuerte de R entre vocales = RR. Al inicio de palabra = una sola R.",difficulty:2,grade:"ambos",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TILDES — ACENTUACIÓN
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"TILDES_AGUDAS",category:"Tildes",name:"Palabras Agudas",description:"Las palabras agudas llevan tilde si terminan en N, S o vocal.",explanation:"Las palabras agudas tienen la fuerza de voz en la última sílaba. Llevan tilde solo cuando terminan en N, S o vocal. Si terminan en otra consonante, NO llevan tilde.",examples:["canción","café","sofá","mamá","camión","también","japonés","compás","volvió","aquí"],counterExamples:["reloj","papel","feliz","verdad","animal","color"],tip:"Aguda + N, S o Vocal al final = ¡Tilde!",difficulty:2,grade:"ambos",active:true },
+  { id:"TILDES_GRAVES",category:"Tildes",name:"Palabras Graves o Llanas",description:"Las palabras graves llevan tilde si NO terminan en N, S o vocal.",explanation:"Las palabras graves tienen la fuerza de voz en la penúltima sílaba. Llevan tilde cuando terminan en consonante que NO sea N ni S. Si terminan en N, S o vocal, NO llevan tilde.",examples:["árbol","lápiz","fácil","difícil","azúcar","ángel","útil","débil","césped","móvil"],counterExamples:["casa","examen","zapato","grande","bonito","mesa"],tip:"Grave + Consonante diferente de N/S al final = ¡Tilde!",difficulty:3,grade:"ambos",active:true },
+  { id:"TILDES_ESDRUJULAS",category:"Tildes",name:"Palabras Esdrújulas",description:"Las palabras esdrújulas SIEMPRE llevan tilde.",explanation:"Las palabras esdrújulas tienen la fuerza de voz en la antepenúltima sílaba. TODAS sin excepción llevan tilde.",examples:["música","pájaro","plátano","teléfono","matemáticas","miércoles","sábado","brújula","público","número","rápido","lámpara","médico","fantástico","círculo"],counterExamples:[],tip:"¡Las esdrújulas SIEMPRE llevan tilde, sin excepción!",difficulty:2,grade:"ambos",active:true },
+  { id:"TILDES_SOBREESDRUJULAS",category:"Tildes",name:"Palabras Sobresdrújulas",description:"Las palabras sobresdrújulas SIEMPRE llevan tilde.",explanation:"Las sobresdrújulas tienen la fuerza de voz antes de la antepenúltima sílaba. Siempre llevan tilde. Son formas verbales con pronombres.",examples:["dígamelo","cómpramelo","repítemelo","entrégaselo","recuérdamelo"],counterExamples:[],tip:"¡Las sobresdrújulas SIEMPRE llevan tilde!",difficulty:4,grade:"5to",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // HIATOS Y DIPTONGOS
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"HIATO",category:"Tildes",name:"Hiato con tilde",description:"Se coloca tilde en la vocal cerrada tónica para romper el diptongo (hiato).",explanation:"Cuando una vocal cerrada (i, u) lleva la fuerza de pronunciación junto a una vocal abierta (a, e, o), se rompe el diptongo formando un hiato y la vocal cerrada lleva tilde obligatoria.",examples:["día","río","frío","tío","país","maíz","oído","raíz","sonreír","baúl","búho","reír"],counterExamples:["viaje","fuego","cielo","cuaderno","agua"],tip:"Vocal cerrada tónica (í, ú) junto a vocal abierta (a, e, o) = hiato con tilde.",difficulty:3,grade:"ambos",active:true },
+  { id:"DIPTONGO",category:"Tildes",name:"Diptongos",description:"Dos vocales juntas en la misma sílaba forman un diptongo.",explanation:"Un diptongo se forma cuando una vocal cerrada átona (i, u) se junta con una vocal abierta (a, e, o) en la misma sílaba, o dos vocales cerradas diferentes.",examples:["viaje","fuego","cielo","puerta","cuaderno","agua","bueno","ciudad","ruido","cuidar"],counterExamples:["día","río","frío","país","maíz","oído"],tip:"Vocal cerrada SIN tilde + vocal abierta en la misma sílaba = diptongo.",difficulty:3,grade:"ambos",active:true },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TILDE DIACRÍTICA
+  // ═══════════════════════════════════════════════════════════════════════════
+  { id:"TILDE_DIACRITICA",category:"Tildes",name:"Tilde diacrítica",description:"Se usa tilde para diferenciar palabras que se escriben igual pero tienen diferente significado.",explanation:"Algunas palabras monosílabas llevan tilde para distinguirse de otra palabra que se escribe igual: él/el, tú/tu, sí/si, más/mas, mí/mi, sé/se, té/te, dé/de.",examples:["él (pronombre) vs el (artículo)","tú (pronombre) vs tu (posesivo)","sí (afirmación) vs si (condicional)","más (cantidad) vs mas (pero)","mí (pronombre) vs mi (posesivo)","sé (saber/ser) vs se (pronombre)","té (bebida) vs te (pronombre)","dé (dar) vs de (preposición)"],counterExamples:[],tip:"él=persona, el=artículo. tú=persona, tu=posesivo. sí=afirmación, si=condición.",difficulty:3,grade:"ambos",active:true }
+];
+
+window.RuleEngine = {
+  getRuleById: (id) => (window.Rules || []).find(r => r.id === id)
+};

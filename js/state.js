@@ -2,12 +2,12 @@
  * Estado Centralizado Reactivo
  */
 
-const createInitialStats = () => ({
+const initialStats = {
   xp: 0,
   level: 1,
   streak: 1,
   bestStreak: 1,
-  lastPracticeDate: window.getLocalDateKey(),
+  lastPracticeDate: new Date().toISOString().split('T')[0],
   totalExercises: 0,
   correctAnswers: 0,
   incorrectAnswers: 0,
@@ -16,20 +16,16 @@ const createInitialStats = () => ({
   perfectSessions: 0,
   ruleAccuracy: {},
   ruleCount: {}
-});
+};
 
 class StateManager {
   constructor() {
     this.listeners = [];
     this.user = window.Storage.get('USER_PROFILE', null);
-    this.loadUserState(this.user?.username);
+    this.stats = window.Storage.get('USER_STATS', initialStats);
+    this.errorNotebook = window.Storage.get('ERROR_NOTEBOOK', []);
+    this.unlockedAchievements = window.Storage.get('ACHIEVEMENTS', ['FIRST_EXERCISE']);
     this.currentView = 'dashboard';
-  }
-
-  loadUserState(username) {
-    this.stats = window.Storage.getForUser('USER_STATS', username, createInitialStats());
-    this.errorNotebook = window.Storage.getForUser('ERROR_NOTEBOOK', username, []);
-    this.unlockedAchievements = window.Storage.getForUser('ACHIEVEMENTS', username, ['FIRST_EXERCISE']);
   }
 
   subscribe(listener) {
@@ -46,13 +42,12 @@ class StateManager {
   setUser(user) {
     this.user = user;
     window.Storage.set('USER_PROFILE', user);
-    this.loadUserState(user?.username);
     this.notify();
   }
 
   updateStats(updater) {
     this.stats = typeof updater === 'function' ? updater(this.stats) : { ...this.stats, ...updater };
-    window.Storage.setForUser('USER_STATS', this.user?.username, this.stats);
+    window.Storage.set('USER_STATS', this.stats);
     this.notify();
   }
 
@@ -69,13 +64,13 @@ class StateManager {
         userAnswer: errorItem.userAnswer,
         correctAnswer: errorItem.correctAnswer,
         explanation: errorItem.explanation,
-        date: window.getLocalDateKey(),
+        date: new Date().toISOString().split('T')[0],
         attempts: 1,
         fixed: false,
         priority: 3
       });
     }
-    window.Storage.setForUser('ERROR_NOTEBOOK', this.user?.username, this.errorNotebook);
+    window.Storage.set('ERROR_NOTEBOOK', this.errorNotebook);
     this.notify();
   }
 
@@ -83,7 +78,7 @@ class StateManager {
     const error = this.errorNotebook.find(e => e.id === errorId);
     if (error) {
       error.fixed = true;
-      window.Storage.setForUser('ERROR_NOTEBOOK', this.user?.username, this.errorNotebook);
+      window.Storage.set('ERROR_NOTEBOOK', this.errorNotebook);
       this.updateStats(s => ({ ...s, errorsFixed: (s.errorsFixed || 0) + 1 }));
     }
   }
@@ -91,7 +86,7 @@ class StateManager {
   unlockAchievement(achievementId) {
     if (!this.unlockedAchievements.includes(achievementId)) {
       this.unlockedAchievements.push(achievementId);
-      window.Storage.setForUser('ACHIEVEMENTS', this.user?.username, this.unlockedAchievements);
+      window.Storage.set('ACHIEVEMENTS', this.unlockedAchievements);
       this.notify();
       return true;
     }

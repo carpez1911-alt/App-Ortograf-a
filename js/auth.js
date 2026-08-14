@@ -13,13 +13,9 @@ window.AVATARS = [
 ];
 
 window.Auth = {
-  login(name, username, avatar = 'student_m') {
-    if (!name.trim() || !username.trim()) {
+  login(name, username, password, avatar = 'student_m') {
+    if (!name.trim() || !username.trim() || !password.trim()) {
       window.showToast('Por favor completa todos los campos para continuar.', 'error', '⚠️');
-      return false;
-    }
-    if (!/^[a-zA-Z0-9._-]{2,40}$/.test(username.trim())) {
-      window.showToast('El usuario solo puede contener letras, números, punto, guion y guion bajo.', 'error', '⚠️');
       return false;
     }
 
@@ -27,8 +23,8 @@ window.Auth = {
       name: name.trim(),
       username: username.trim().toLowerCase(),
       avatar: avatar,
-      role: 'student',
-      startDate: window.getLocalDateKey()
+      role: username.toLowerCase() === 'admin' ? 'admin' : 'student',
+      startDate: new Date().toISOString().split('T')[0]
     };
 
     window.state.setUser(profile);

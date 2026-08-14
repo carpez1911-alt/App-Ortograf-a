@@ -10,7 +10,7 @@ window.WORDS_DATA = [
     category: 'Naturaleza',
     distractors: ['ielo', 'jielo', 'yelo'],
     example: 'El agua se convirtió en hielo en el congelador.',
-    explanation: 'La palabra "hielo" se escribe con H inicial por empezar con la combinación "hie-".'
+    explanation: 'La palabra "hielo" se escribe con H inicial por empezar con el diptongar "hie-".'
   },
   {
     word: 'hueso',
@@ -189,7 +189,7 @@ window.WORDS_DATA = [
     ruleId: 'TILDES',
     difficulty: 2,
     category: 'Alimentos',
-    distractors: ['platano', 'platáno'],
+    distractors: ['platano', 'plátano'],
     example: 'El mono come un dulce plátano.',
     explanation: 'La palabra "plátano" es una palabra Esdrújula y TODAS las palabras esdrújulas llevan tilde.'
   },
@@ -220,7 +220,7 @@ window.WORDS_DATA = [
     ruleId: 'R_RR',
     difficulty: 1,
     category: 'Animales',
-    distractors: ['pero', 'perrro'],
+    distractors: ['pero', 'perro'],
     example: 'El perro ladra para cuidar la casa.',
     explanation: 'Se escribe doble R (RR) entre dos vocales cuando el sonido es fuerte.'
   },
@@ -229,7 +229,7 @@ window.WORDS_DATA = [
     ruleId: 'R_RR',
     difficulty: 1,
     category: 'Objetos',
-    distractors: ['caro', 'carrro'],
+    distractors: ['caro', 'carro'],
     example: 'El carro rojo viaja por la carretera.',
     explanation: 'Se escribe doble R (RR) entre dos vocales para el sonido fuerte.'
   }

@@ -1,6 +1,6 @@
 # ✦ Ortografía Inteligente
 
-**Ortografía Inteligente** es una plataforma web educativa, interactiva y configurable para personas desde los 10 años. Analiza textos, selecciona palabras útiles para estudiar y genera prácticas de ortografía con explicaciones verificables.
+**Ortografía Inteligente** es una plataforma web educativa interactiva y gamificada diseñada especialmente para estudiantes de primaria (4.º y 5.º grado). Su objetivo es enseñar ortografía de forma progresiva, adaptativa y entretenida.
 
 ---
 
@@ -8,21 +8,11 @@
 
 - 🎮 **Gamificación Completa**: Sistema de Experiencia (XP), Niveles progresivos, Rachas diarias, Insignias/Logros y Desafíos.
 - 💡 **Enfoque Pedagógico**: Cada error muestra una explicación clara con la regla ortográfica correspondiente y permite reintentar o guardar el error en el *Cuaderno de Errores*.
-- 🔎 **Analizador de Textos**: Extrae palabras relevantes, muestra división silábica, sílaba tónica, clasificación y regla.
-- 🧠 **Motor Ortográfico**: Reconoce hiatos, diptongos, triptongos, monosílabas, agudas, graves, esdrújulas y sobresdrújulas.
-- 🤖 **Práctica Adaptativa**: Prioriza errores pendientes y reglas con menor precisión sin repetir siempre la misma sesión.
-- 📖 **Comprensión Lectora**: Las lecturas se convierten en ejercicios después de una extracción explicable.
+- 🤖 **Analítica Adaptativa**: El sistema identifica las reglas débiles del estudiante y prioriza automáticamente esos ejercicios en los siguientes entrenamientos.
+- 📖 **Comprensión Lector y Extracción**: Módulo de lecturas interactivas que extrae dinámicamente las palabras clave para generar ejercicios.
+- 📊 **Panel Administrativo Docente**: Analítica general del grupo, regla de mayor dificultad y exportación de reportes en CSV.
 - 🌐 **Sincronización con Google Sheets**: Backend sin servidor mediante Google Apps Script.
-- 🎨 **Personalización**: Perfiles visuales infantil, juvenil y adulto; cuatro paletas, tamaños de letra, sonido y velocidad de lectura.
-- 📱 **Diseño Responsivo y PWA**: Funciona en computadores, tabletas y celulares y conserva los recursos principales sin conexión.
-
-## ✅ Validación actual
-
-La suite ejecuta 158 comprobaciones deterministas de acentuación, silabificación y generación de ejercicios. Se ejecuta manualmente desde el repositorio de palabras; no se ejecuta en cada carga de la aplicación.
-
-## 🔐 Alcance del acceso
-
-El acceso actual utiliza un alias local y no solicita contraseña. El panel docente permanece desactivado hasta implementar autenticación verificada. No debe presentarse este modo como una cuenta segura.
+- 📱 **Diseño Responsivo y PWA**: Funciona en computadores, tablets y celulares con soporte offline completo.
 
 ---
 
@@ -45,17 +35,15 @@ El acceso actual utiliza un alias local y no solicita contraseña. El panel doce
 │
 ├── js/
 │   ├── app.js                           # Controlador principal y Router
-│   ├── auth.js                          # Perfil local por alias y avatares
+│   ├── auth.js                          # Autenticación y Avatares
 │   ├── state.js                         # Estado reactivo central
 │   ├── storage.js                       # Persistencia local
 │   ├── api.js                           # Conector Google Apps Script
-│   ├── orthography.js                   # Silabificación, hiatos y acentuación
-│   ├── exercises.js                     # Extracción, generación y validación
+│   ├── exercises.js                     # Generador y validador de 10 tipos de ejercicios
 │   ├── rules.js                         # Motor de reglas ortográficas
 │   ├── gamification.js                  # Motor de XP, Niveles y Logros
 │   ├── analytics.js                     # Motor de analítica adaptativa
-│   ├── accessibility.js                 # Temas, perfiles y accesibilidad
-│   ├── tests.js                         # Pruebas ortográficas deterministas
+│   ├── accessibility.js                 # Ajustes de accesibilidad
 │   └── utils.js                         # Helpers de sonidos, confeti y lectura
 │
 └── data/

@@ -57,18 +57,16 @@ window.Gamification = {
   },
 
   updateStreak() {
-    const today = window.getLocalDateKey();
+    const today = new Date().toISOString().split('T')[0];
     const stats = window.state.stats;
     const lastDate = stats.lastPracticeDate;
 
     if (lastDate === today) return;
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayKey = window.getLocalDateKey(yesterday);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
 
     let newStreak = stats.streak || 1;
-    if (lastDate === yesterdayKey) {
+    if (lastDate === yesterday) {
       newStreak += 1;
     } else {
       newStreak = 1;

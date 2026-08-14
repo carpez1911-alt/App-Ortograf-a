@@ -52,15 +52,5 @@ window.Storage = {
 
   clearSyncQueue() {
     this.set('SYNC_QUEUE', []);
-  },
-
-  getForUser(key, username, defaultValue = null) {
-    if (!username) return defaultValue;
-    return this.get(`${STORAGE_KEYS[key] || key}:${String(username).toLowerCase()}`, defaultValue);
-  },
-
-  setForUser(key, username, value) {
-    if (!username) return;
-    this.set(`${STORAGE_KEYS[key] || key}:${String(username).toLowerCase()}`, value);
   }
 };
