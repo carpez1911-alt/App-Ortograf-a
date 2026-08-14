@@ -132,7 +132,7 @@ window.AppController = (function() {
     const renderNavItems = () => {
         const currentView = window.AppState?.currentView || 'dashboard';
         return navConfig.map(nav => `
-            <div data-navigate="${nav.id}" class="btn-hover" style="padding: 12px 16px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; background: ${currentView === nav.id ? 'var(--primary-light)' : 'transparent'}; color: ${currentView === nav.id ? '#fff' : 'var(--text-main)'}; transition: all 0.2s;">
+            <div data-navigate="${nav.id}" class="btn-hover" style="padding: 12px 16px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; background: ${currentView === nav.id ? 'var(--primary-glow)' : 'transparent'}; color: ${currentView === nav.id ? '#fff' : 'var(--text-main)'}; transition: all 0.2s;">
                 <span style="font-size: 1.2rem;">${nav.icon}</span> ${nav.label}
             </div>
         `).join('');
@@ -207,7 +207,7 @@ window.AppController = (function() {
             }
         } catch (err) {
             console.error('Error rendering view:', err);
-            viewHtml = `<div style="padding: 40px; text-align: center; color: var(--error);">
+            viewHtml = `<div style="padding: 40px; text-align: center; color: var(--danger);">
                 <h2>Ocurrió un error al cargar la vista</h2>
                 <p>${err.message}</p>
             </div>`;
@@ -223,8 +223,8 @@ window.AppController = (function() {
         const avatars = window.AVATARS || [{id: 1, icon: '👽', name: 'Alien'}, {id: 2, icon: '🤖', name: 'Robot'}];
         
         return `
-            <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--bg-main) 0%, var(--primary-light) 100%); padding: 20px;">
-                <div class="animate-in" style="background: var(--bg-surface); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 450px; text-align: center;">
+            <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--background) 0%, var(--primary-glow) 100%); padding: 20px;">
+                <div class="animate-in" style="background: var(--surface); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 450px; text-align: center;">
                     <div style="font-size: 3rem; margin-bottom: 10px;">✦</div>
                     <h1 style="background: linear-gradient(90deg, var(--primary), var(--secondary)); -webkit-background-clip: text; color: transparent; margin-top: 0; font-size: 1.8rem; font-weight: 800;">ORTOGRAFÍA INTELIGENTE</h1>
                     <p style="color: var(--text-muted); margin-bottom: 30px;">Domina la ortografía mientras juegas</p>
@@ -232,22 +232,22 @@ window.AppController = (function() {
                     <form id="login-form" style="display: flex; flex-direction: column; gap: 20px; text-align: left;">
                         <div>
                             <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); display: block; margin-bottom: 8px;">Nombre Completo</label>
-                            <input type="text" id="login-name" required placeholder="Ej. Juan Pérez" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 1rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border-color)'">
+                            <input type="text" id="login-name" required placeholder="Ej. Juan Pérez" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 1rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
                         </div>
                         <div>
                             <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); display: block; margin-bottom: 8px;">Usuario</label>
-                            <input type="text" id="login-username" required placeholder="Ej. juanp123" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 1rem; outline: none;">
+                            <input type="text" id="login-username" required placeholder="Ej. juanp123" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 1rem; outline: none;">
                         </div>
                         <div>
                             <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); display: block; margin-bottom: 8px;">Contraseña</label>
-                            <input type="password" id="login-password" required placeholder="••••••••" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 1rem; outline: none;">
+                            <input type="password" id="login-password" required placeholder="••••••••" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 1rem; outline: none;">
                         </div>
                         
                         <div>
                             <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); display: block; margin-bottom: 8px;">Elige tu Avatar</label>
                             <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
                                 ${avatars.map((a, i) => `
-                                    <div class="avatar-option" data-avatar="${a.icon}" style="width: 50px; height: 50px; border-radius: 50%; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid ${i===0 ? 'var(--primary)' : 'var(--border-color)'}; transition: all 0.2s;">
+                                    <div class="avatar-option" data-avatar="${a.icon}" style="width: 50px; height: 50px; border-radius: 50%; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid ${i===0 ? 'var(--primary)' : 'var(--border)'}; transition: all 0.2s;">
                                         ${a.icon}
                                     </div>
                                 `).join('')}
@@ -460,7 +460,7 @@ window.AppController = (function() {
                         </div>
                     </div>
                     <div style="display: flex; gap: 10px; align-items: center;">
-                        <button id="reward-report-btn" class="btn btn-outline" data-action="report-exercise" data-id="${exercise.id || ''}" style="background: transparent; color: var(--error); border-color: var(--error); display: none;">
+                        <button id="reward-report-btn" class="btn btn-outline" data-action="report-exercise" data-id="${exercise.id || ''}" style="background: transparent; color: var(--danger); border-color: var(--danger); display: none;">
                             🚩 Reportar
                         </button>
                         <button id="reward-next-btn" class="btn" style="background: white; border-bottom: 4px solid rgba(0,0,0,0.1); color: var(--text-main); display: none;">
@@ -594,7 +594,7 @@ window.AppController = (function() {
         window.GamificationEngine?.checkAchievements(window.AppState?.user?.username);
 
         return `
-            <div class="animate-in" style="max-width: 600px; margin: 40px auto; text-align: center; background: var(--bg-surface); padding: 50px 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+            <div class="animate-in" style="max-width: 600px; margin: 40px auto; text-align: center; background: var(--surface); padding: 50px 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
                 <div style="font-size: 4rem; margin-bottom: 20px;">🎉</div>
                 <h2 style="font-size: 2rem; margin: 0 0 10px 0; color: var(--text-main);">¡Sesión Completada!</h2>
                 
@@ -610,7 +610,7 @@ window.AppController = (function() {
                 </div>
 
                 <div style="display: flex; gap: 15px; justify-content: center;">
-                    <button class="btn-hover" data-navigate="dashboard" style="padding: 14px 28px; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: var(--radius-full); font-weight: 700; font-size: 1.1rem;">
+                    <button class="btn-hover" data-navigate="dashboard" style="padding: 14px 28px; background: var(--background); color: var(--text-main); border: 1px solid var(--border); border-radius: var(--radius-full); font-weight: 700; font-size: 1.1rem;">
                         Volver al Inicio
                     </button>
                     <button class="btn-hover" data-action="start-practice" data-type="adaptive" style="padding: 14px 28px; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; border: none; border-radius: var(--radius-full); font-weight: 700; font-size: 1.1rem; box-shadow: var(--shadow-md);">
@@ -648,29 +648,29 @@ window.AppController = (function() {
 
                 <!-- Create Reading Modal -->
                 <div id="create-reading-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-                    <div class="animate-in" style="background: var(--bg-surface); padding: 30px; border-radius: var(--radius-lg); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);">
+                    <div class="animate-in" style="background: var(--surface); padding: 30px; border-radius: var(--radius-lg); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                             <h3 style="margin: 0; font-size: 1.5rem;">Nueva Lectura</h3>
                             <button data-action="close-reading-modal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
                         </div>
                         <form id="create-reading-form" style="display: flex; flex-direction: column; gap: 15px;">
-                            <input type="text" id="r-title" placeholder="Título" required style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <input type="text" id="r-title" placeholder="Título" required style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                <input type="text" id="r-author" placeholder="Autor / Creador" required style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                                <input type="text" id="r-ref" placeholder="Referencia / Créditos" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <input type="text" id="r-author" placeholder="Autor / Creador" required style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                                <input type="text" id="r-ref" placeholder="Referencia / Créditos" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
                             </div>
-                            <input type="url" id="r-url" placeholder="URL de Fuente (Opcional)" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <input type="url" id="r-url" placeholder="URL de Fuente (Opcional)" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
                             
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                <select id="r-level" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <select id="r-level" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
                                     <option value="Fácil">Nivel: Fácil</option>
                                     <option value="Medio">Nivel: Medio</option>
                                     <option value="Difícil">Nivel: Difícil</option>
                                 </select>
-                                <input type="text" id="r-icon" placeholder="Icono (ej. 📖)" value="📖" required style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <input type="text" id="r-icon" placeholder="Icono (ej. 📖)" value="📖" required style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
                             </div>
                             
-                            <textarea id="r-content" placeholder="Texto de la lectura..." required rows="6" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit;"></textarea>
+                            <textarea id="r-content" placeholder="Texto de la lectura..." required rows="6" style="padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); font-family: inherit;"></textarea>
                             
                             <button type="submit" class="btn-hover" style="padding: 15px; background: var(--primary); color: white; border: none; border-radius: var(--radius-md); font-weight: 700; font-size: 1.1rem; margin-top: 10px;">Guardar Lectura</button>
                         </form>
@@ -681,13 +681,13 @@ window.AppController = (function() {
     };
 
     const renderReadingCard = (r, isCommunity) => `
-        <div class="card-hover" style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column;">
+        <div class="card-hover" style="background: var(--surface); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; flex-direction: column;">
             <div style="font-size: 2.5rem; margin-bottom: 10px;">${r.icon || r.image || '📄'}</div>
             <h4 style="margin: 0 0 5px 0; font-size: 1.2rem;">${r.title}</h4>
             <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Por: ${r.author || 'Anónimo'} | Nivel: ${r.level}</div>
-            ${isCommunity ? `<div style="color: var(--warning); font-size: 0.9rem; margin-bottom: 15px;">⭐ ${r.rating || 'Nuevo'}</div>` : ''}
+            ${isCommunity ? `<div style="color: var(--accent); font-size: 0.9rem; margin-bottom: 15px;">⭐ ${r.rating || 'Nuevo'}</div>` : ''}
             <div style="flex: 1;"></div>
-            <button class="btn-hover" data-action="practice-reading" data-id="${r.id}" style="width: 100%; padding: 10px; background: var(--primary-light); color: white; border: none; border-radius: var(--radius-md); font-weight: 600;">
+            <button class="btn-hover" data-action="practice-reading" data-id="${r.id}" style="width: 100%; padding: 10px; background: var(--primary-glow); color: white; border: none; border-radius: var(--radius-md); font-weight: 600;">
                 Practicar con este texto
             </button>
         </div>
@@ -703,7 +703,7 @@ window.AppController = (function() {
                 <p style="color: var(--text-muted); margin-bottom: 30px;">Tus errores son escalones hacia el éxito.</p>
                 
                 ${errors.length === 0 ? `
-                    <div style="text-align: center; padding: 50px; background: var(--bg-surface); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
+                    <div style="text-align: center; padding: 50px; background: var(--surface); border-radius: var(--radius-lg); border: 1px dashed var(--border);">
                         <div style="font-size: 3rem; margin-bottom: 15px;">🌟</div>
                         <h3 style="color: var(--text-main);">¡Cuaderno en blanco!</h3>
                         <p style="color: var(--text-muted);">No tienes errores registrados actualmente.</p>
@@ -711,12 +711,12 @@ window.AppController = (function() {
                 ` : `
                     <div class="grid-responsive">
                         ${errors.map(e => `
-                            <div class="card-hover" style="background: var(--bg-surface); padding: 20px; border-radius: var(--radius-md); border-left: 4px solid var(--error); box-shadow: var(--shadow-sm);">
+                            <div class="card-hover" style="background: var(--surface); padding: 20px; border-radius: var(--radius-md); border-left: 4px solid var(--danger); box-shadow: var(--shadow-sm);">
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
                                     <strong style="font-size: 1.2rem;">${e.correctWord || e.word}</strong>
                                     <span style="color: var(--text-muted); font-size: 0.85rem;">Regla: ${e.ruleId}</span>
                                 </div>
-                                <div style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: var(--radius-md); color: var(--error); font-size: 0.9rem; margin-bottom: 15px;">
+                                <div style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: var(--radius-md); color: var(--danger); font-size: 0.9rem; margin-bottom: 15px;">
                                     Tu respuesta: <del>${e.userAnswer}</del>
                                 </div>
                                 <button class="btn-hover" data-action="start-practice" data-rule="${e.ruleId}" style="width: 100%; padding: 8px; background: transparent; border: 1px solid var(--primary); color: var(--primary); border-radius: var(--radius-md); font-weight: 600;">
@@ -738,15 +738,15 @@ window.AppController = (function() {
             <div class="animate-in">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h2 style="margin: 0;">Repositorio de Palabras</h2>
-                    <div style="background: var(--primary-light); color: white; padding: 5px 15px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.9rem;">
+                    <div style="background: var(--primary-glow); color: white; padding: 5px 15px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.9rem;">
                         ${total} palabras
                     </div>
                 </div>
-                <input type="text" placeholder="🔍 Buscar palabra..." style="width: 100%; padding: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 1.1rem; margin-bottom: 30px; box-shadow: var(--shadow-sm);">
+                <input type="text" placeholder="🔍 Buscar palabra..." style="width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 1.1rem; margin-bottom: 30px; box-shadow: var(--shadow-sm);">
                 
                 <div class="grid-responsive">
                     ${words.length ? words.map(w => `
-                        <div style="background: var(--bg-surface); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+                        <div style="background: var(--surface); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
                             <div style="font-weight: 700; font-size: 1.2rem; color: var(--primary); margin-bottom: 5px;">${w.word}</div>
                             <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">${w.category || ''} • ${w.accentType || ''}</div>
                             <div style="font-size: 0.95rem; color: var(--text-main);">${w.explanation || w.example || ''}</div>
@@ -768,9 +768,9 @@ window.AppController = (function() {
                     ${achievements.map(a => {
                         const isUnlocked = userUnlocked.includes(a.id);
                         return `
-                        <div class="card-hover ${isUnlocked ? 'glow-effect' : ''}" style="background: var(--bg-surface); padding: 25px; border-radius: var(--radius-lg); text-align: center; border: 1px solid ${isUnlocked ? 'var(--warning)' : 'var(--border-color)'}; opacity: ${isUnlocked ? 1 : 0.6}; filter: ${isUnlocked ? 'none' : 'grayscale(1)'}; box-shadow: var(--shadow-md);">
+                        <div class="card-hover ${isUnlocked ? 'glow-effect' : ''}" style="background: var(--surface); padding: 25px; border-radius: var(--radius-lg); text-align: center; border: 1px solid ${isUnlocked ? 'var(--accent)' : 'var(--border)'}; opacity: ${isUnlocked ? 1 : 0.6}; filter: ${isUnlocked ? 'none' : 'grayscale(1)'}; box-shadow: var(--shadow-md);">
                             <div style="font-size: 3.5rem; margin-bottom: 15px;">${a.icon || '🏆'}</div>
-                            <h4 style="margin: 0 0 10px 0; font-size: 1.1rem; color: ${isUnlocked ? 'var(--warning)' : 'var(--text-main)'};">${a.name}</h4>
+                            <h4 style="margin: 0 0 10px 0; font-size: 1.1rem; color: ${isUnlocked ? 'var(--accent)' : 'var(--text-main)'};">${a.name}</h4>
                             <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">${a.description}</p>
                         </div>
                     `}).join('')}
@@ -794,7 +794,7 @@ window.AppController = (function() {
                         <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 5px;">${stats.accuracy}%</div>
                         <div style="font-size: 0.9rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px;">Precisión Global</div>
                     </div>
-                    <div style="background: linear-gradient(135deg, var(--warning), #d97706); padding: 25px; border-radius: var(--radius-lg); color: white; text-align: center; box-shadow: var(--shadow-md);">
+                    <div style="background: linear-gradient(135deg, var(--accent), #d97706); padding: 25px; border-radius: var(--radius-lg); color: white; text-align: center; box-shadow: var(--shadow-md);">
                         <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 5px;">${user.streak || 0}</div>
                         <div style="font-size: 0.9rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px;">Racha Actual</div>
                     </div>
@@ -810,10 +810,10 @@ window.AppController = (function() {
                 <h2 style="margin-top: 0; margin-bottom: 30px;">Biblioteca de Reglas</h2>
                 <div class="grid-responsive">
                     ${rules.map(r => `
-                        <div class="card-hover" style="background: var(--bg-surface); padding: 25px; border-radius: var(--radius-lg); border-top: 4px solid var(--primary); box-shadow: var(--shadow-sm);">
+                        <div class="card-hover" style="background: var(--surface); padding: 25px; border-radius: var(--radius-lg); border-top: 4px solid var(--primary); box-shadow: var(--shadow-sm);">
                             <h3 style="margin: 0 0 10px 0; color: var(--primary);">${r.name}</h3>
                             <p style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 15px;">${r.description || r.explanation}</p>
-                            ${r.tip ? `<div style="background: var(--bg-main); padding: 10px; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">💡 ${r.tip}</div>` : ''}
+                            ${r.tip ? `<div style="background: var(--background); padding: 10px; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">💡 ${r.tip}</div>` : ''}
                             <button class="btn-hover" data-action="start-practice" data-rule="${r.id}" style="width: 100%; padding: 10px; background: transparent; border: 1px solid var(--primary); color: var(--primary); border-radius: var(--radius-md); font-weight: 600;">
                                 Practicar
                             </button>
@@ -827,19 +827,19 @@ window.AppController = (function() {
     const renderProfile = () => {
         const user = window.AppState?.user || {};
         return `
-            <div class="animate-in" style="max-width: 600px; margin: 0 auto; background: var(--bg-surface); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); text-align: center;">
-                <div style="width: 120px; height: 120px; border-radius: 50%; background: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: 4rem; margin: 0 auto 20px auto; border: 4px solid var(--primary);">
+            <div class="animate-in" style="max-width: 600px; margin: 0 auto; background: var(--surface); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); text-align: center;">
+                <div style="width: 120px; height: 120px; border-radius: 50%; background: var(--background); display: flex; align-items: center; justify-content: center; font-size: 4rem; margin: 0 auto 20px auto; border: 4px solid var(--primary);">
                     ${user.avatar || '👤'}
                 </div>
                 <h2 style="margin: 0 0 5px 0; font-size: 2rem;">${user.name}</h2>
                 <p style="color: var(--text-muted); margin: 0 0 30px 0;">@${user.username}</p>
                 
                 <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 40px;">
-                    <div style="background: var(--primary-light); color: white; padding: 10px 20px; border-radius: var(--radius-full); font-weight: 700;">Nivel ${user.level}</div>
-                    <div style="background: var(--warning); color: white; padding: 10px 20px; border-radius: var(--radius-full); font-weight: 700;">${user.xp} XP</div>
+                    <div style="background: var(--primary-glow); color: white; padding: 10px 20px; border-radius: var(--radius-full); font-weight: 700;">Nivel ${user.level}</div>
+                    <div style="background: var(--accent); color: white; padding: 10px 20px; border-radius: var(--radius-full); font-weight: 700;">${user.xp} XP</div>
                 </div>
 
-                <button class="btn-hover" data-action="logout" style="padding: 12px 30px; background: transparent; border: 2px solid var(--error); color: var(--error); border-radius: var(--radius-full); font-weight: 700; font-size: 1.1rem;">
+                <button class="btn-hover" data-action="logout" style="padding: 12px 30px; background: transparent; border: 2px solid var(--danger); color: var(--danger); border-radius: var(--radius-full); font-weight: 700; font-size: 1.1rem;">
                     Cerrar Sesión
                 </button>
             </div>
@@ -848,8 +848,8 @@ window.AppController = (function() {
 
     const renderSettings = () => {
         return `
-            <div class="animate-in" style="max-width: 600px; margin: 0 auto; background: var(--bg-surface); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
-                <h2 style="margin-top: 0; margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">Ajustes de Accesibilidad y App</h2>
+            <div class="animate-in" style="max-width: 600px; margin: 0 auto; background: var(--surface); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+                <h2 style="margin-top: 0; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">Ajustes de Accesibilidad y App</h2>
                 
                 <div style="display: flex; flex-direction: column; gap: 25px;">
                     <div>
@@ -898,11 +898,11 @@ window.AppController = (function() {
                 </div>
                 
                 <h3 style="color: var(--text-muted);">Reportes de Usuarios (${reports.length})</h3>
-                <div style="background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-color); overflow: hidden;">
+                <div style="background: var(--surface); border-radius: var(--radius-md); border: 1px solid var(--border); overflow: hidden;">
                     ${reports.length ? reports.map(r => `
-                        <div style="padding: 15px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <div style="padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <strong style="color: var(--error);">ID Ejercicio: ${r.exerciseId}</strong>
+                                <strong style="color: var(--danger);">ID Ejercicio: ${r.exerciseId}</strong>
                                 <div style="font-size: 0.9rem; color: var(--text-main); margin-top: 5px;">${r.reason || 'Sin detalles'}</div>
                             </div>
                             <span style="font-size: 0.8rem; color: var(--text-muted);">${r.date || 'Reciente'}</span>
@@ -960,7 +960,7 @@ window.AppController = (function() {
             else if (action === 'report-exercise') {
                 if (window.ReportSystem) window.ReportSystem.submitReport({ exerciseId: actionTarget.dataset.id, reason: 'Reportado por usuario' });
                 if (window.showToast) window.showToast('Ejercicio reportado. ¡Gracias!', 'info');
-                actionTarget.style.color = 'var(--error)';
+                actionTarget.style.color = 'var(--danger)';
             }
             else if (action === 'submit-text-answer') {
                 const input = document.getElementById('text-answer-input');
@@ -980,7 +980,7 @@ window.AppController = (function() {
         // Handle avatar selection in login
         const avatarBtn = e.target.closest('.avatar-option');
         if (avatarBtn) {
-            document.querySelectorAll('.avatar-option').forEach(el => el.style.borderColor = 'var(--border-color)');
+            document.querySelectorAll('.avatar-option').forEach(el => el.style.borderColor = 'var(--border)');
             avatarBtn.style.borderColor = 'var(--primary)';
             avatarBtn.dataset.selected = 'true';
         }
