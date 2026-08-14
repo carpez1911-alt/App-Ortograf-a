@@ -18,20 +18,78 @@ const SHEETS = {
   VALORACIONES: 'VALORACIONES'
 };
 
+const LIMITS = {
+  USERNAME: 40,
+  NAME: 80,
+  SHORT_TEXT: 160,
+  READING: 20000,
+  URL: 500
+};
+
+function cleanCell(value, maxLength) {
+  let clean = String(value == null ? '' : value)
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+  if (/^[=+\-@]/.test(clean)) clean = "'" + clean;
+  return clean;
+}
+
+function cleanUsername(value) {
+  return cleanCell(value, LIMITS.USERNAME)
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '') || 'anon';
+}
+
+function cleanNumber(value, min, max, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+function cleanUrl(value) {
+  const url = cleanCell(value, LIMITS.URL);
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+
+function isDuplicateEvent(eventId) {
+  if (!eventId) return false;
+  const key = 'event_' + cleanCell(eventId, 120);
+  const cache = CacheService.getScriptCache();
+  if (cache.get(key)) return true;
+  cache.put(key, '1', 21600);
+  return false;
+}
+
 function doGet(e) {
   return createJsonResponse({
     status: 'success',
     message: 'Backend de Ortografía Inteligente operativo',
-    version: '1.2.0',
+    version: '2.0.0',
     timestamp: new Date().toISOString()
   });
 }
 
 function doPost(e) {
+  let lock = null;
   try {
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error('Solicitud vacía');
+    }
     const contents = JSON.parse(e.postData.contents);
-    const action = contents.action;
+    const action = cleanCell(contents.action, 40);
     const payload = contents.payload || {};
+
+    if (action !== 'get_readings') {
+      lock = LockService.getScriptLock();
+      if (!lock.tryLock(5000)) {
+        return createJsonResponse({ status: 'error', message: 'Servicio ocupado. Intenta nuevamente.' });
+      }
+    }
+
+    if (isDuplicateEvent(payload.eventId)) {
+      return createJsonResponse({ status: 'success', duplicate: true, message: 'Evento ya procesado' });
+    }
 
     let responseData = {};
 
@@ -74,6 +132,8 @@ function doPost(e) {
       status: 'error',
       message: error.toString()
     });
+  } finally {
+    if (lock && lock.hasLock()) lock.releaseLock();
   }
 }
 
@@ -86,14 +146,14 @@ function handleUserLogin(payload) {
     sheet.appendRow(['Username', 'Nombre', 'Avatar', 'Rol', 'FechaInicio', 'UltimaConexion']);
   }
 
-  const username = payload.username;
+  const username = cleanUsername(payload.username);
   const data = sheet.getDataRange().getValues();
   let userFound = false;
 
   for (let i = 1; i < data.length; i++) {
     if (data[i][0] === username) {
       userFound = true;
-      sheet.getRange(i + 1, 3).setValue(payload.avatar || data[i][2]);
+      sheet.getRange(i + 1, 3).setValue(cleanCell(payload.avatar || data[i][2], 40));
       sheet.getRange(i + 1, 6).setValue(new Date());
       break;
     }
@@ -102,9 +162,9 @@ function handleUserLogin(payload) {
   if (!userFound) {
     sheet.appendRow([
       username,
-      payload.name,
-      payload.avatar || 'student_m',
-      payload.role || 'student',
+      cleanCell(payload.name, LIMITS.NAME),
+      cleanCell(payload.avatar || 'student_m', 40),
+      'student',
       new Date(),
       new Date()
     ]);
@@ -124,11 +184,11 @@ function handleRecordExercise(payload) {
 
   sheet.appendRow([
     new Date(),
-    payload.username || 'anon',
-    payload.ruleId || 'GENERAL',
+    cleanUsername(payload.username),
+    cleanCell(payload.ruleId || 'GENERAL', 40),
     payload.isCorrect ? 'SI' : 'NO',
-    payload.userAnswer || '',
-    payload.correctAnswer || ''
+    cleanCell(payload.userAnswer, LIMITS.SHORT_TEXT),
+    cleanCell(payload.correctAnswer, LIMITS.SHORT_TEXT)
   ]);
 
   return { status: 'success', message: 'Ejercicio registrado' };
@@ -145,10 +205,10 @@ function handleRecordError(payload) {
 
   sheet.appendRow([
     new Date(),
-    payload.username || 'anon',
-    payload.word,
-    payload.ruleId,
-    payload.userAnswer,
+    cleanUsername(payload.username),
+    cleanCell(payload.word, LIMITS.SHORT_TEXT),
+    cleanCell(payload.ruleId, 40),
+    cleanCell(payload.userAnswer, LIMITS.SHORT_TEXT),
     payload.fixed ? 'CORREGIDO' : 'PENDIENTE'
   ]);
 
@@ -164,7 +224,7 @@ function handleSyncProgress(payload) {
     sheet.appendRow(['Username', 'XP', 'Nivel', 'Racha', 'EjerciciosTotales', 'Aciertos', 'UltimaSincronizacion']);
   }
 
-  const username = payload.username;
+  const username = cleanUsername(payload.username);
   const data = sheet.getDataRange().getValues();
   let rowIdx = -1;
 
@@ -178,20 +238,20 @@ function handleSyncProgress(payload) {
   const stats = payload.stats || {};
 
   if (rowIdx > 0) {
-    sheet.getRange(rowIdx, 2).setValue(stats.xp || 0);
-    sheet.getRange(rowIdx, 3).setValue(stats.level || 1);
-    sheet.getRange(rowIdx, 4).setValue(stats.streak || 1);
-    sheet.getRange(rowIdx, 5).setValue(stats.totalExercises || 0);
-    sheet.getRange(rowIdx, 6).setValue(stats.correctAnswers || 0);
+    sheet.getRange(rowIdx, 2).setValue(cleanNumber(stats.xp, 0, 10000000, 0));
+    sheet.getRange(rowIdx, 3).setValue(cleanNumber(stats.level, 1, 100, 1));
+    sheet.getRange(rowIdx, 4).setValue(cleanNumber(stats.streak, 0, 10000, 0));
+    sheet.getRange(rowIdx, 5).setValue(cleanNumber(stats.totalExercises, 0, 10000000, 0));
+    sheet.getRange(rowIdx, 6).setValue(cleanNumber(stats.correctAnswers, 0, 10000000, 0));
     sheet.getRange(rowIdx, 7).setValue(new Date());
   } else {
     sheet.appendRow([
       username,
-      stats.xp || 0,
-      stats.level || 1,
-      stats.streak || 1,
-      stats.totalExercises || 0,
-      stats.correctAnswers || 0,
+      cleanNumber(stats.xp, 0, 10000000, 0),
+      cleanNumber(stats.level, 1, 100, 1),
+      cleanNumber(stats.streak, 0, 10000, 0),
+      cleanNumber(stats.totalExercises, 0, 10000000, 0),
+      cleanNumber(stats.correctAnswers, 0, 10000000, 0),
       new Date()
     ]);
   }
@@ -211,16 +271,23 @@ function handleAddReading(payload) {
     sheet.appendRow(['ID', 'Titulo', 'Nivel', 'Contenido', 'Autor', 'Referencia', 'SourceUrl', 'Imagen', 'PuntajeTotal', 'VotosTotales', 'Fecha']);
   }
 
-  const readingId = 'rec_' + Date.now();
+  const title = cleanCell(payload.title, LIMITS.SHORT_TEXT);
+  const content = cleanCell(payload.content, LIMITS.READING);
+  if (title.length < 3 || content.length < 20) {
+    return { status: 'error', message: 'La lectura necesita título y al menos 20 caracteres.' };
+  }
+  const allowedLevels = ['Básico', 'Intermedio', 'Avanzado'];
+  const level = allowedLevels.includes(payload.level) ? payload.level : 'Básico';
+  const readingId = 'rec_' + Utilities.getUuid();
   sheet.appendRow([
     readingId,
-    payload.title,
-    payload.level || 'Básico',
-    payload.content,
-    payload.author || 'Anónimo',
-    payload.reference || 'Lectura de la comunidad',
-    payload.sourceUrl || '',
-    payload.image || '📖',
+    title,
+    level,
+    content,
+    cleanCell(payload.author || 'Anónimo', LIMITS.NAME),
+    cleanCell(payload.reference || 'Lectura de la comunidad', LIMITS.SHORT_TEXT),
+    cleanUrl(payload.sourceUrl),
+    cleanCell(payload.image || '📖', 8),
     5,
     1,
     new Date()
@@ -279,9 +346,15 @@ function handleRateReading(payload) {
     valSheet.appendRow(['ReadingID', 'Username', 'Rating', 'Fecha']);
   }
 
-  const readingId = payload.readingId;
-  const username = payload.username;
-  const rating = parseInt(payload.rating) || 5;
+  const readingId = cleanCell(payload.readingId, 120);
+  const username = cleanUsername(payload.username);
+  const rating = cleanNumber(payload.rating, 1, 5, 5);
+
+  const votes = valSheet.getDataRange().getValues();
+  const alreadyRated = votes.slice(1).some(row => row[0] === readingId && row[1] === username);
+  if (alreadyRated) {
+    return { status: 'error', message: 'Este usuario ya valoró la lectura.' };
+  }
 
   valSheet.appendRow([readingId, username, rating, new Date()]);
 

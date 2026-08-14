@@ -41,7 +41,7 @@ window.AnalyticsEngine = {
 
     const rules = window.RULES_DATA || [];
     if (!lowestRuleId) {
-      return rules[0];
+      return null;
     }
 
     return rules.find(r => r.id === lowestRuleId) || rules[0];

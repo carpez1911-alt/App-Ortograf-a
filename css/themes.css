@@ -43,3 +43,49 @@ body.dark-mode .option-btn {
   background: var(--bg-surface);
   color: var(--text-main);
 }
+
+body[data-color-theme="ocean"] {
+  --primary-rgb: 2, 132, 199;
+  --primary: #0284C7;
+  --primary-hover: #0369A1;
+  --primary-light: #E0F2FE;
+  --secondary: #06B6D4;
+}
+
+body[data-color-theme="forest"] {
+  --primary-rgb: 5, 150, 105;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-light: #D1FAE5;
+  --secondary: #65A30D;
+}
+
+body[data-color-theme="sunset"] {
+  --primary-rgb: 234, 88, 12;
+  --primary: #EA580C;
+  --primary-hover: #C2410C;
+  --primary-light: #FFEDD5;
+  --secondary: #DB2777;
+}
+
+body.dark-mode[data-color-theme="ocean"] { --primary-light: #0C4A6E; }
+body.dark-mode[data-color-theme="forest"] { --primary-light: #064E3B; }
+body.dark-mode[data-color-theme="sunset"] { --primary-light: #7C2D12; }
+
+body[data-visual-mode="kids"] {
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+}
+
+body[data-visual-mode="adult"] {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --transition-spring: 0.2s ease;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
