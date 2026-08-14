@@ -22,15 +22,22 @@ Esta guía te explica paso a paso cómo configurar el almacenamiento en **Google
    - Haz clic en el botón **Desplegar** (esquina superior derecha) > **Nuevo despliegue**.
    - Haz clic en el icono de engranaje (⚙️) y selecciona **Aplicación web**.
    - Configura las opciones:
-     - **Descripción**: `Backend Ortografía Inteligente v1.0`
+     - **Descripción**: `Backend Ortografía Inteligente v2.0`
      - **Ejecutar como**: `Yo` (tu cuenta de correo).
-     - **Quién tiene acceso**: **Cualquiera** (Es fundamental seleccionar "Cualquiera" para que el frontend pueda enviar datos).
+     - **Quién tiene acceso**: selecciona, de preferencia, únicamente los usuarios de tu institución o dominio.
    - Haz clic en **Desplegar**.
    - Autoriza los permisos solicitados seleccionando tu cuenta de Google y haciendo clic en *Avanzado* > *Ir a Ortografía Inteligente (no seguro)* > *Permitir*.
 
 5. **Obtener y Configurar la URL de la Web App**:
    - Copia la **URL de la aplicación web** generada (empieza por `https://script.google.com/macros/s/.../exec`).
    - Abre la aplicación web en tu navegador, ve a **⚙️ Configuración** en el menú lateral y pega la URL en el campo correspondiente.
+
+### Advertencia de privacidad y seguridad
+
+- Google Apps Script y Google Sheets sirven para un piloto educativo, pero no reemplazan un sistema de autenticación.
+- Si tu cuenta no permite restringir el acceso y debes elegir **Cualquiera**, utiliza solo alias y evita nombres completos, correos, documentos, calificaciones u otros datos sensibles.
+- No compartas la hoja de cálculo de almacenamiento con los estudiantes.
+- Para un despliegue institucional con cuentas reales se requiere autenticación verificada y una política de tratamiento de datos.
 
 ---
 

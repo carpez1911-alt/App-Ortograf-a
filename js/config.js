@@ -4,7 +4,7 @@
 window.CONFIG = {
   APP_NAME: 'Ortografía Inteligente',
   APP_SUBTITLE: 'Tu entrenador personal de ortografía',
-  VERSION: '1.0.0',
+  VERSION: '2.0.0',
   
   // URL de la Web App desplegada en Google Apps Script
   GOOGLE_SCRIPT_URL: localStorage.getItem('oi_script_url') || '',
