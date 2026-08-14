@@ -85,6 +85,15 @@ window.AppTestSuite = {
       });
     }
 
+    const hielo = (window.WORDS_DATA || []).find(item => item.word === 'hielo');
+    const hieloOptions = new Set();
+    for (let iteration = 0; iteration < 100; iteration++) {
+      const exercise = window.ExerciseEngine.createExercise(hielo, window.ExerciseTypes.SELECT_CORRECT);
+      exercise.options.forEach(option => hieloOptions.add(option));
+    }
+    check(hieloOptions.has('hielo'), 'La respuesta "hielo" siempre debe estar disponible.');
+    check(!hieloOptions.has('hiélo'), 'La práctica de H no debe mezclar el distractor de tilde "hiélo".');
+
     const report = { total, passed, failed: total - passed, errors };
     console.log(`Pruebas finalizadas: ${passed}/${total} aprobadas.`);
     if (errors.length) console.error(errors);
