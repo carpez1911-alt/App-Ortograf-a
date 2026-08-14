@@ -69,7 +69,30 @@ window.AppTestSuite = {
       const selection = window.ExerciseEngine.createExercise(wordObj, window.ExerciseTypes.SELECT_CORRECT);
       check(selection.options.length >= 3, `"${wordObj.word}" debe tener al menos tres opciones únicas.`);
       check(new Set(selection.options).size === selection.options.length, `"${wordObj.word}" tiene opciones repetidas.`);
+      check(selection.options.includes(selection.correctAnswer), `"${wordObj.word}" no aparece entre las opciones de selección.`);
+
+      const sentence = window.ExerciseEngine.createExercise(wordObj, window.ExerciseTypes.COMPLETE_SENTENCE);
+      check(sentence.options.includes(sentence.correctAnswer), `"${wordObj.word}" no aparece entre las opciones de la oración.`);
     });
+
+    for (let iteration = 0; iteration < 100; iteration++) {
+      (window.WORDS_DATA || []).forEach(wordObj => {
+        const selection = window.ExerciseEngine.createExercise(wordObj, window.ExerciseTypes.SELECT_CORRECT);
+        check(
+          selection.options.includes(selection.correctAnswer),
+          `Simulación ${iteration + 1}: falta la respuesta correcta para "${wordObj.word}".`
+        );
+      });
+    }
+
+    const hielo = (window.WORDS_DATA || []).find(item => item.word === 'hielo');
+    const hieloOptions = new Set();
+    for (let iteration = 0; iteration < 100; iteration++) {
+      const exercise = window.ExerciseEngine.createExercise(hielo, window.ExerciseTypes.SELECT_CORRECT);
+      exercise.options.forEach(option => hieloOptions.add(option));
+    }
+    check(hieloOptions.has('hielo'), 'La respuesta "hielo" siempre debe estar disponible.');
+    check(!hieloOptions.has('hiélo'), 'La práctica de H no debe mezclar el distractor de tilde "hiélo".');
 
     const report = { total, passed, failed: total - passed, errors };
     console.log(`Pruebas finalizadas: ${passed}/${total} aprobadas.`);
