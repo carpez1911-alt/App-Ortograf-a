@@ -195,18 +195,26 @@ window.ExerciseEngine = class ExerciseEngine {
     const correctAnswer = String(wordObj.word || '').normalize('NFC').trim();
     const correctKey = correctAnswer.toLocaleLowerCase('es');
     const seen = new Set([correctKey]);
-    const distractors = [
-      ...(wordObj.distractors || []),
-      ...this.generateDistractors(correctAnswer, wordObj.ruleId)
-    ].filter(value => {
+    const uniqueDistractors = values => values.reduce((items, value) => {
       const clean = String(value || '').normalize('NFC').trim();
       const key = clean.toLocaleLowerCase('es');
-      if (!clean || seen.has(key)) return false;
+      if (!clean || seen.has(key)) return items;
       seen.add(key);
-      return true;
-    });
+      items.push(clean);
+      return items;
+    }, []);
 
-    const selectedDistractors = this.shuffle(distractors).slice(0, Math.max(0, limit - 1));
+    // Primero se usan alternativas revisadas del banco pedagógico. Las
+    // generadas automáticamente solo completan los espacios que falten.
+    const curated = uniqueDistractors(wordObj.distractors || []);
+    const generated = uniqueDistractors(this.generateDistractors(correctAnswer, wordObj.ruleId));
+    const requestedDistractors = Math.max(0, limit - 1);
+    const selectedDistractors = this.shuffle(curated).slice(0, requestedDistractors);
+    if (selectedDistractors.length < requestedDistractors) {
+      selectedDistractors.push(
+        ...this.shuffle(generated).slice(0, requestedDistractors - selectedDistractors.length)
+      );
+    }
     return this.shuffle([correctAnswer, ...selectedDistractors]);
   }
 
